@@ -18,9 +18,10 @@ de 0.79. La calidad de la estimación depende de la etapa. Es modesta al
 inicio (AUC de 0.62 a 0.68) y alta al final (más de 0.91).
 
 Las referencias responden las dos preguntas del \textit{track}. B4 supera a
-B0 por casi 0.33 de AUC, así que el modelo aprende. B4 supera a B2 por
-0.036 a 0.071, lo que justifica la mayor complejidad. El estado tiene
-interacciones que una regresión logística no capta.
+B0 por entre 0.29 y 0.33 de AUC, así que el modelo aprende. B4 supera a B2
+por entre 0.036 y 0.071, lo que justifica la mayor complejidad y sugiere que
+el estado tiene relaciones no lineales o interacciones que una regresión
+logística no capta.
 
 \subsection{Lectura de las hipótesis}
 \label{subsec:discusionhipotesis}
@@ -29,43 +30,46 @@ interacciones que una regresión logística no capta.
 inicio, y la predicción mejora con la partida. La mejora también aparece en
 las partidas que llegan a las tres etapas, así que no se explica porque las
 partidas largas sean más fáciles. SHAP muestra que el progreso pesa solo el
-6.3\,\%. El modelo mejora porque el tablero
-acumula diferencias de premios, descartes y mazo.
+6.3\,\%, lo que sugiere que el modelo mejora porque el tablero acumula
+diferencias de premios, descartes y mazo, y no solo porque avance el turno.
 
-\noindent\textbf{H2, no sostenida en general.} En A, al inicio, el modelo
-que solo conoce el turno, quién empezó y qué Pok\'emon están activos
-predice igual que B4. Con la regla del protocolo, H2 queda refutada en el
-escenario principal. En B y C el resultado cambia: el modelo restringido
-cae a 0.589 y 0.535, mientras B4 se mantiene en 0.630 y 0.623. Conocer los
-Pok\'emon activos solo sirve cuando la población se repite. El estado
-también aporta información con días y arquetipos nuevos. Bertram \textit{et al.}
+\noindent\textbf{H2, refutada en A y sostenida en B y C.} En A, al inicio,
+el modelo que solo conoce el turno, quién empezó y qué Pok\'emon están
+activos predice igual que B4. Con la regla del protocolo, H2 queda refutada
+en el escenario principal. En B y C el resultado cambia: el modelo
+restringido cae a 0.589 y 0.535, mientras B4 se mantiene en 0.630 y 0.623.
+Conocer los Pok\'emon activos es útil sobre todo cuando la población de
+prueba se parece a la de entrenamiento, mientras que el estado también
+aporta información con días y arquetipos nuevos. Bertram \textit{et al.}
 describen la misma diferencia entre identificar cartas y describirlas
-\cite{bertram_cardrepresentations_2024}. Este resultado confirma que fue
-correcto dejar los identificadores de carta fuera del modelo principal.
+\cite{bertram_cardrepresentations_2024}. Este resultado respalda la decisión
+de dejar los identificadores de carta fuera del modelo principal.
 
 \noindent\textbf{H3, refutada.} Guo \textit{et al.} y Xenopoulos \textit{et
 al.} observaron que, cuando cambia la población, la calibración empeora más
 que el ordenamiento \cite{guo_temporalshift_2021,xenopoulos_winprob_2022}.
-Aquí ocurre lo contrario. Una explicación posible es que los mazos y los
-agentes cambian qué posiciones son buenas, no con qué frecuencia se gana.
-El resultado depende de cómo se mida. Comparar porcentajes de caída habría
-apoyado H3. La descomposición en calibración y ordenamiento permite
-comparar ambas pérdidas en las mismas unidades.
+Aquí ocurre lo contrario. Una explicación posible, no comprobada, es que
+los nuevos mazos y agentes cambian qué posiciones son buenas más que la
+frecuencia general con que se gana. La conclusión depende de cómo se mida:
+comparar porcentajes de caída habría apoyado H3, mientras que la
+descomposición, que compara ambas pérdidas en las mismas unidades, la
+refuta.
 
 \subsection{Hallazgos de explicabilidad}
 \label{subsec:discusionxai}
 
 \noindent\textbf{¿Qué variables dominan?} Las de recursos, como premios,
-descartes y mazo. Recursos y tablero explican el 72.8\,\% de la predicción,
-y las ablaciones lo confirman, porque es la única familia cuya eliminación
-baja el AUC de forma clara.
+descartes y mazo. Recursos y tablero concentran el 72.8\,\% de la
+importancia SHAP, y las ablaciones lo confirman, porque es la única familia
+cuya eliminación baja el AUC de forma clara.
 
-\noindent\textbf{¿Tiene sentido que dominen?} Sí. Los premios son la
-condición de victoria. Los descartes muestran el material perdido. Muchos
-descartes propios bajan la probabilidad y muchos del rival la suben. La
-señal más fuerte aparece cuando al rival le quedan pocas cartas en el mazo
-(hasta $+6$ en logit). Tiene sentido porque en este corpus casi ninguna
-partida termina por premios, así que dejar al rival sin mazo es una forma
+\noindent\textbf{¿Tiene sentido que dominen?} Sí. Los premios se ganan al
+derrotar Pok\'emon rivales y son una de las condiciones de victoria. Los
+descartes muestran el material gastado o perdido: muchos descartes propios
+bajan la probabilidad y muchos del rival la suben. La señal más fuerte
+aparece cuando al rival le quedan pocas cartas en el mazo (hasta $+6$ en
+logit). Esto es coherente con que en este corpus casi ninguna partida
+termine por premios, de modo que dejar al rival sin mazo es una forma
 común de ganar.
 
 \noindent\textbf{¿Revela algún problema en los datos?} No hay señales de
@@ -96,20 +100,21 @@ primera queda como trabajo futuro, porque exige reentrenar el modelo.
 \subsection{El agente: qué aporta y qué no}
 \label{subsec:discusionagente}
 
-El agente vuelve útil el estimador sin cambiarlo. Su aporte principal es
-la trazabilidad. Toda cifra que ve el usuario sale del modelo, pasa por
-un verificador determinista y queda en un registro. En la validación, el
+El agente hace útil el estimador sin cambiarlo. Su aporte principal es la
+trazabilidad: toda cifra que ve el usuario sale del modelo, pasa por un
+verificador determinista y queda en un registro. En la validación, el
 modelo de lenguaje cometió errores de redacción, como dar porcentajes de
 otros pasos para un estado sin predicción, pero ninguno llegó al usuario,
-porque el verificador los rechazó. Separar las tareas, el lenguaje para
-planificar y redactar y el código para calcular y verificar, es lo que
-hace confiable al conjunto.
+porque el verificador los rechazó. Separar las tareas (el lenguaje para
+planificar y redactar, el código para calcular y verificar) es lo que hace
+trazables todas las cifras.
 
 Lo que el agente no puede aportar es saber cuándo el modelo se equivoca.
 Los errores muy seguros de las etapas media y final son invisibles para el
-agente y para el usuario, porque el modelo está seguro y el estado es conocido.
-Es el mismo límite del modelo, ahora frente a una persona. Por eso se
-declara en la Sección~\ref{sec:etica} y no se oculta tras el AUC promedio.
+agente y para el usuario, porque el modelo está seguro y el estado es
+conocido. Es el mismo límite del modelo, ahora frente a una persona, y por
+eso se declara en la Sección~\ref{sec:etica} en lugar de quedar oculto tras
+el AUC promedio.
 
 La validación humana conecta con la explicabilidad. Los cambios que el
 modelo sigue con sentido de juego son los de premios, mazo, puntos de vida

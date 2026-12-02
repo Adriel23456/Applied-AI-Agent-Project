@@ -68,17 +68,16 @@ fino: no solo cambia cuánto se puede predecir, sino qué variables lo
 permiten, pues la alineación domina al inicio y las bajas y las torres se
 vuelven más informativas después \cite{tian_hero_2022}. Su artículo reporta
 81.8\,\% de exactitud en el nodo de siete minutos según la tabla detallada,
-mientras el resumen menciona 84.7\,\%. La discrepancia se consigna aquí
-porque tomar solo la cifra mayor constituiría una lectura selectiva.
+mientras el resumen menciona 84.7\,\%. Se citan ambas cifras para no
+quedarse solo con la mayor.
 
 Los tres trabajos muestran que el modelo predice con distinta precisión
-según la etapa de la partida. También comparten la misma limitación, ya que ninguno reporta la
-incertidumbre de esas curvas ni examina si su forma cambia al cambiar la
-población. Por estas razones, en este trabajo se toman dos decisiones.
-Todas las métricas se reportan por etapa de la partida, y cada punto de la
-curva se acompaña del número de partidas que lo sustenta, de modo que una
-caída en la ventana temprana pueda distinguirse de una simple escasez de
-observaciones en esa región.
+según la etapa de la partida. También comparten una limitación: ninguno
+reporta la incertidumbre de esas curvas ni examina si su forma cambia al
+cambiar la población. Por eso, en este trabajo las métricas se reportan por
+etapa de la partida, y cada curva se acompaña de su intervalo y del número
+de partidas que la sustenta. Así, una caída en la ventana temprana puede
+distinguirse de una simple escasez de observaciones en esa región.
 
 \subsubsection{La ventaja no siempre está donde parece}
 
@@ -98,11 +97,11 @@ consecuencia, una probabilidad interpretable. Esa distinción delimita el
 objeto de este trabajo, el cual no busca una heurística que ordene jugadas, sino
 una probabilidad que pueda leerse como tal.
 
-Xenopoulos \textit{et al.} son el trabajo más cercano en espíritu. Estiman
-probabilidad de victoria por ronda, organizan el estado en información
-global más información agregada por bando, es una estructura análoga a la que
-aquí se adopta, y son de los pocos que reportan calidad de calibración
-junto a la capacidad de ordenar \cite{xenopoulos_winprob_2022}. Su hallazgo
+Xenopoulos \textit{et al.} son el trabajo más cercano a este. Estiman la
+probabilidad de victoria por ronda y organizan el estado en información
+global más información agregada por bando, una estructura análoga a la que
+aquí se adopta. Además, son de los pocos que reportan la calibración junto
+a la capacidad de ordenar \cite{xenopoulos_winprob_2022}. Su hallazgo
 de que un modelo entrenado en una población transfiere peor en calibración
 que en discriminación es el antecedente directo de la hipótesis H3.
 
@@ -113,8 +112,8 @@ Un cuarto grupo de trabajos comparte una preocupación que este corpus hace
 inevitable. El contenido de estos juegos cambia y un modelo
 puede aprender identidades en lugar de propiedades.
 
-Bertram \textit{et al.} lo demuestran con la separación más limpia
-disponible. Al reservar un conjunto completo de cartas para evaluación,
+Bertram \textit{et al.} lo muestran de forma directa. Al reservar un
+conjunto completo de cartas para evaluación,
 encuentran que una representación que identifica cada carta por su nombre
 funciona bien sobre cartas conocidas pero no puede producir predicción
 alguna sobre cartas nuevas, mientras que una representación construida a
@@ -193,14 +192,14 @@ los modelos tabulares pueden captar casi toda la información útil del
 estado. La mejora de los modelos más complejos es pequeña y puede no
 justificar su mayor costo y dificultad para interpretar sus resultados.
 
-Karbalaie \textit{et al.} añaden un argumento que invierte una expectativa.
-Al comparar diez clasificadores bajo distintos diseños de validación,
+Karbalaie \textit{et al.} añaden un argumento menos evidente. Al comparar
+diez clasificadores bajo distintos diseños de validación,
 encuentran que los modelos lineales son los que menos varían entre el
 protocolo contaminado y el correcto, 0.03 de acierto o menos, mientras
 que los conjuntos de árboles muestran brechas superiores a 0.34
-\cite{karbalaie_participantaware_2026}. Los modelos de alta capacidad no
-son, por tanto, solo más difíciles de interpretar: son los que un protocolo
-defectuoso más favorece. Ese hallazgo justifica incluir una regresión
+\cite{karbalaie_participantaware_2026}. Es decir, los modelos de alta
+capacidad no solo son más difíciles de interpretar, sino que también son
+los que más se benefician de un protocolo defectuoso. Ese hallazgo justifica incluir una regresión
 logística regularizada como referencia para evaluar si los modelos más
 complejos aportan una mejora.
 
@@ -208,8 +207,8 @@ complejos aportan una mejora.
 
 Grinsztajn \textit{et al.} identifican tres propiedades de los datos
 tabulares que explican la ventaja de los árboles
-\cite{grinsztajn_trees_2022}. Las tres se cumplen en este problema, y
-conviene argumentarlo caso por caso en lugar de darlo por hecho.
+\cite{grinsztajn_trees_2022}. Las tres se cumplen en este problema, como se
+argumenta a continuación.
 
 \begin{itemize}
   \item \textbf{Las funciones objetivo no son suaves.} Los árboles aprenden
@@ -227,8 +226,9 @@ conviene argumentarlo caso por caso en lugar de darlo por hecho.
         características poco informativas que los perceptrones multicapa.
   \item \textbf{Cada característica representa algo concreto del juego.}
         Por ejemplo, el número de premios o de energías tiene un significado
-        claro por sí solo. Al combinar esas variables, se pueden crear valores
-        más difíciles de interpretar.
+        claro por sí solo. Los árboles trabajan sobre cada variable por
+        separado y conservan ese significado, mientras que combinarlas en
+        valores mixtos los hace más difíciles de interpretar.
 \end{itemize}
 
 Estos métodos suponen que las observaciones son independientes, pero los
@@ -254,8 +254,8 @@ arquitectura basada en mecanismos de atención supera a los métodos clásicos
 \cite{borisov_tabular_2024}. La observación es pertinente dado el volumen de
 filas disponible aquí. La condición relevante, sin embargo, no es el número
 de filas sino el de unidades independientes, que en este corpus es
-aproximadamente dos órdenes de magnitud menor; y las variables del estado
-son heterogéneas antes que continuas.
+aproximadamente dos órdenes de magnitud menor. Además, las variables del
+estado son heterogéneas más que continuas.
 
 El segundo procede de Grinsztajn \textit{et al.}, quienes excluyen de su
 comparación los conjuntos deterministas procedentes de juegos, además de los
@@ -285,8 +285,8 @@ observaciones de cada unidad.
 Los autores declaran de forma explícita que sus hallazgos aplican a
 cualquier conjunto en el cual la variable de resultado sea el desenlace de
 una unidad y las observaciones sean las que conducen a él. El corpus
-empleado aquí satisface esa descripción, de modo que la transferencia del
-argumento no requiere justificación adicional.
+empleado aquí cumple esa descripción, por lo que sus conclusiones son
+aplicables a este trabajo.
 
 \subsubsection{Evaluar la calidad de las probabilidades}
 
@@ -300,13 +300,12 @@ ordenamiento informa del segundo componente y no dice nada del primero. Esa
 descomposición es la que fundamenta el conjunto de métricas adoptado en la
 Sección~\ref{sec:metodologia}.
 
-Niculescu-Mizil y Caruana convierten esa preocupación general en una
-predicción concreta sobre los modelos que este trabajo empleará: los métodos
-de máximo margen, entre ellos los conjuntos de árboles con potenciación,
-hacen que el modelo asigne probabilidades menos extremas y generan un error
-característico, mientras que la regresión logística resulta bien
-calibrada sin corrección posterior y puede deteriorarse si se la recalibra
-\cite{niculescumizil_probabilities_2005}. De ahí que el procedimiento
+Niculescu-Mizil y Caruana llevan esa preocupación a los modelos que emplea
+este trabajo. Los métodos de máximo margen, entre ellos los conjuntos de
+árboles con potenciación, tienden a asignar probabilidades menos extremas de
+lo que deberían, lo que distorsiona su calibración. La regresión logística,
+en cambio, suele estar bien calibrada sin corrección y puede empeorar si se
+la recalibra \cite{niculescumizil_probabilities_2005}. De ahí que el procedimiento
 propuesto mida la calibración de cada modelo antes de decidir si corregirla,
 en lugar de aplicar la corrección de forma uniforme.
 
@@ -329,31 +328,31 @@ Van den Goorbergh \textit{et al.} estudian correcciones del desbalance de
 clases sobre modelos de regresión logística y encuentran que no mejoran de
 forma sistemática la capacidad de ordenar, y sí producen una sobreestimación
 pronunciada de la probabilidad de la clase minoritaria
-\cite{vandenGoorbergh_imbalance_2022}. El estudio probó algunos métodos
-con regresión logística, pero no evaluó otros modelos ni la ponderación de
-clases, que da más importancia a los ejemplos de la clase menos frecuente.
-Por eso, sus resultados no permiten recomendar esa técnica para este trabajo.
+\cite{vandenGoorbergh_imbalance_2022}. El estudio solo usó regresión
+logística y no evaluó la ponderación de clases, que da más peso a los
+ejemplos de la clase menos frecuente. Por eso, sus resultados tampoco
+permiten recomendar la ponderación como alternativa.
 
 \subsubsection{Justificación técnica del \textit{track}}
 
-El Track A se elige por la convergencia de esa evidencia.
+El Track A se elige porque toda esa evidencia apunta en la misma dirección.
 El corpus se reduce de forma natural a una tabla de ancho fijo con campos
-numéricos, binarios y categóricos. En ese tipo de datos, los estudios del
-dominio encuentran resultados similares entre modelos clásicos y profundos, y
-donde la evidencia tabular general favorece a los conjuntos de árboles.
+numéricos, binarios y categóricos. Para ese tipo de datos, los estudios del
+dominio encuentran resultados similares entre modelos clásicos y profundos,
+y la evidencia tabular general favorece a los conjuntos de árboles.
 
-Dos consideraciones adicionales inclinan la decisión. La pregunta de
-investigación es cuáles características del estado transportan información
-sobre la victoria, lo que exige modelos cuyas atribuciones puedan
-inspeccionarse. Y el riesgo dominante es de protocolo antes que de
-capacidad: la contaminación medida de una partición por fila hace que sea el
-diseño de la partición, y no la arquitectura, la variable que determina si
-un resultado significa algo.
+Dos consideraciones adicionales apoyan la decisión. Además de estimar la
+probabilidad, interesa saber qué características del estado transportan
+información sobre la victoria, lo que exige modelos cuyas atribuciones
+puedan inspeccionarse. Y el riesgo principal está en el protocolo más que
+en la capacidad del modelo: dada la contaminación medida de una partición
+por fila, es el diseño de la partición, y no la arquitectura, lo que
+determina si un resultado es válido.
 
 Las dos alternativas naturales se descartan por razones distintas. Un modelo
 secuencial profundo sobre la trayectoria completa respondería una pregunta
-más amplia, cuánta información contiene una secuencia, heredando todos
-los riesgos de fuga y ninguna ventaja de interpretabilidad. El aprendizaje
+más amplia (cuánta información contiene una secuencia), con más riesgos de
+fuga y menos interpretabilidad. El aprendizaje
 por refuerzo, lectura natural de un corpus de episodios, se descarta porque
 el objeto de estudio es la función de valor de forma aislada, aprendida a
 partir de desenlaces ya registrados, y no una política de juego.
@@ -393,8 +392,8 @@ agentes que generaron los estados y en que la representación tabular fue
 provista por los organizadores en lugar de construirse desde la repetición.
 
 \textbf{El corpus de selección de cartas de Magic: The Gathering} es análogo
-solo en un sentido estrecho, pero el que importa para una decisión concreta, en sí se debe a que
-es un juego de cartas cuyo contenido cambia con el tiempo y cuya evaluación
+solo en un sentido estrecho, pero importante para una decisión concreta: es
+un juego de cartas cuyo contenido cambia con el tiempo y cuya evaluación
 reserva contenido no visto \cite{bertram_cardrepresentations_2024}. Su tarea
 es predecir una elección humana de carta y no un desenlace de partida, de
 modo que sus cifras no deben leerse como resultados de predicción de
@@ -413,16 +412,18 @@ campos tomen valor cero, de modo que la representación cambió; la
 completitud dependió de qué organizadores decidieron publicar; y no
 filtraron repeticiones terminadas de forma prematura, para preservar las
 distribuciones originales \cite{bialecki_sc2egset_2023}. Las cuatro tienen
-contraparte aquí, la selección de episodios privilegia a los agentes mejor
-puntuados, varias versiones del motor coexisten en la muestra auditada, y
-los episodios abandonados están presentes y son identificables.
+contraparte aquí: la selección de episodios privilegia a los agentes mejor
+puntuados, varias versiones del motor coexisten en la muestra auditada, la
+completitud depende de qué partidas publica la plataforma, y los episodios
+abandonados están presentes y son identificables.
 
-El certamen sobre \emph{Hearthstone} declara dos problemas propios, y el
-segundo merece énfasis. Sus estados provenían de partidas entre agentes que
-elegían acciones al azar, población específica y no representativa; y se
-detectó una fuga de datos involuntaria durante la competencia, que obligó a
-reasignar una porción sustancial del conjunto de prueba
-\cite{janusz_hearthstone_2017}. .
+El certamen sobre \emph{Hearthstone} declara dos problemas propios. Sus
+estados provenían de partidas entre agentes que elegían acciones al azar,
+una población específica y no representativa. Además, durante la
+competencia se detectó una fuga de datos involuntaria que obligó a
+reasignar una parte sustancial del conjunto de prueba
+\cite{janusz_hearthstone_2017}. Este segundo problema muestra que la fuga
+puede aparecer incluso en una competencia organizada.
 
 \subsubsection{Qué se degrada primero bajo cambio de población}
 
@@ -430,11 +431,11 @@ Los análogos ofrecen además el resultado de generalización más útil del que
 se dispone. El certamen sobre \emph{Hearthstone} entrenó sobre estados de
 juego aleatorio y evaluó sobre estados generados por agentes fuertes,
 observando que el área bajo la curva cae de aproximadamente 0.79 a 0.75
-\cite{janusz_hearthstone_2017}. Un cambio en la calidad de los agentes
-cuesta algo, pero bastante menos de lo que podría temerse.
+\cite{janusz_hearthstone_2017}. El cambio en la calidad de los agentes
+reduce el desempeño, pero de forma moderada.
 
-Lo que ese experimento no mide es la calidad de las probabilidades, y la
-evidencia sistemática indica que es la magnitud en mayor riesgo. Guo
+Ese experimento no mide la calidad de las probabilidades, y la evidencia
+sistemática indica que es lo que más se deteriora. Guo
 \textit{et al.} revisaron 4\,457 referencias y seleccionaron quince estudios
 que midieron cómo cambian los resultados con el tiempo y probaron formas de
 reducir ese efecto
@@ -444,9 +445,9 @@ tres de los doce que evaluaron capacidad de ordenar. Y su síntesis sobre las
 mitigaciones apunta en la misma dirección: todas preservaron la calibración,
 pero ninguna preservó de forma uniforme la discriminación.
 
-Ese trabajo aporta además la terminología que este documento necesita para
-nombrar lo que ocurre entre los primeros y los últimos días del corpus.
-Distinguen dos formas de cambio, que pueden coexistir:
+Ese trabajo aporta además la terminología para describir lo que ocurre
+entre los primeros y los últimos días del corpus. Distingue dos formas de
+cambio, que pueden coexistir:
 
 \begin{itemize}
   \item \textbf{Cambio de covariables.} Cambia la distribución de las
@@ -463,9 +464,9 @@ Distinguen dos formas de cambio, que pueden coexistir:
 
 La distinción importa porque las dos formas exigen respuestas distintas, y
 porque el protocolo temporal propuesto en la Sección~\ref{sec:metodologia}
-puede detectar su efecto en conjunto, pero no separarlas. El estudio es sobre
-predicción clínica. Lo citamos porque analiza esa diferencia y define los
-términos que usamos, no porque estudie juegos.
+puede detectar su efecto en conjunto, pero no separarlas. El estudio trata
+sobre predicción clínica y se cita por esa distinción y por la terminología
+que define, no como evidencia sobre juegos.
 
 % TABLA COMPARATIVA
 \subsection{Análisis comparativo}
@@ -477,21 +478,21 @@ La Tabla~\ref{tab:comparativa} permite tres lecturas transversales.
 
 \noindent\textbf{Las métricas no pueden compararse directamente.} Los trabajos sobre
 estados de juego reportan escalares distintos, y la mayoría no reporta
-ninguna medida de calidad probabilística. Xenopoulos \textit{et al.}
-constituyen la excepción \cite{xenopoulos_winprob_2022}. En consecuencia,
-afirmar que uno de estos sistemas está mejor calibrado que otro carecería de
-respaldo, porque casi ninguno lo midió. Este trabajo reporta
-ambas dimensiones por separado justamente para no replicar esa ambigüedad.
+ninguna medida de calidad probabilística. Xenopoulos \textit{et al.} son la
+excepción \cite{xenopoulos_winprob_2022}. Por eso no es posible afirmar que
+uno de estos sistemas está mejor calibrado que otro, porque casi ninguno lo
+midió. Este trabajo reporta ambas dimensiones por separado para evitar esa
+ambigüedad.
 
-\noindent\textbf{Cada trabajo mide la generalización contra algo distinto, y
-todos encuentran degradación apreciable.} Calidad de los agentes, conjuntos
-de cartas no vistos, identidad del sujeto, tiempo calendario, versiones del
-juego, composiciones de equipo y nivel de habilidad. Las caídas reportadas
-son en todos los casos lo bastante grandes como para importar. La conclusión
-operativa es que una única cifra medida dentro de la distribución de
-entrenamiento resulta la magnitud menos informativa que reporta cualquiera
-de estos trabajos, y que un solo conjunto de prueba aleatorio sería
-insuficiente para sostener una afirmación de generalización.
+\noindent\textbf{Cada trabajo mide la generalización frente a un cambio
+distinto, y la mayoría encuentra degradación.} Los cambios estudiados son la
+calidad de los agentes, los conjuntos de cartas no vistos, la identidad del
+sujeto, el tiempo calendario, las versiones del juego, las composiciones de
+equipo y el nivel de habilidad. Salvo Chitayat \textit{et al.}, cuyo AUC se
+mantiene en versiones posteriores \cite{chitayat_meta_2023}, las caídas
+reportadas son apreciables. Esto indica que una única cifra medida dentro
+de la distribución de entrenamiento dice poco sobre la generalización, y
+que un solo conjunto de prueba aleatorio no basta para sostenerla.
 
 \noindent\textbf{La unidad de observación es menor que la unidad
 independiente, y los trabajos difieren en si actúan en consecuencia.} El
@@ -527,9 +528,9 @@ de fila, ambas filas de una partida podrían haber caído en lados opuestos.
         al.} sitúan la calibración explícitamente fuera de su alcance
         \cite{karbalaie_participantaware_2026}, y Guo \textit{et al.}
         muestran que es la magnitud que primero se degrada
-        \cite{guo_temporalshift_2021}. Un modelo concebido como evaluador de
-        posiciones está siendo validado, en la mayoría de los casos, sobre
-        la propiedad equivocada.
+        \cite{guo_temporalshift_2021}. En la mayoría de los casos, un modelo
+        pensado como evaluador de posiciones se valida solo en una de las
+        dos propiedades que importan.
   \item \textbf{La evaluación probabilística sigue pendiente en la
         comparación de modelos tabulares.} Grinsztajn \textit{et al.}
         identifican esta línea como no cubierta por su comparación
@@ -540,10 +541,10 @@ de fila, ambas filas de una partida podrían haber caído en lados opuestos.
         \cite{karbalaie_participantaware_2026,sasse_leakage_2025,figueiredo_leakage_2024};
         dentro de los conjuntos de juegos, la restricción unas veces se
         satisface sin nombrarse y otras queda sin describir.
-  \item \textbf{La generalización rara vez se evalúa bajo un único cambio
-        declarado, y nunca bajo varios a la vez.} No existe un protocolo que
-        combine partida nueva, mazo no visto y periodo posterior para esta
-        tarea.
+  \item \textbf{La generalización rara vez se evalúa bajo un cambio
+        declarado, y no se encontraron trabajos que evalúen varios a la
+        vez.} No se localizó un protocolo que combine partida nueva, mazo no
+        visto y periodo posterior para esta tarea.
 \end{enumerate}
 
 \noindent\textbf{Brechas que este trabajo aborda.} Las brechas 2, 3, 5 y 6.
@@ -561,8 +562,7 @@ se cierra: un proyecto de un semestre no puede establecer una referencia
 arbitrada para el corpus. La cuarta excede el alcance, dado que este no es un
 estudio comparativo de familias de modelos sobre múltiples conjuntos. La
 comparabilidad estricta con el antecedente externo también queda fuera, por
-las razones que detalla la Sección~\ref{sec:baseline}. Y más allá de estas,
-no se persigue construir un agente competitivo, aprender una política,
-separar la evolución del conjunto de estrategias del cambio de versión del
-motor, la muestra confunde ambas causas, ni generalizar ningún hallazgo
-a jugadores humanos.
+las razones que detalla la Sección~\ref{sec:baseline}. Tampoco se busca
+construir un agente competitivo, aprender una política, separar la
+evolución de las estrategias del cambio de versión del motor (la muestra
+confunde ambas causas) ni generalizar los hallazgos a jugadores humanos.

@@ -135,14 +135,15 @@ temporal auditada de ese corpus, descrita en la
 Sección~\ref{sec:analisistecnico}.
 
 Su estructura, sin embargo, plantea un problema que no aparece en conjuntos
-de datos donde cada fila es independiente. Una partida completa produce del
-orden de un centenar de estados sucesivos, y dos estados consecutivos
-difieren en una sola acción atómica. Todos ellos comparten, además, la misma etiqueta, determinada por el desenlace de la partida.
+de datos donde cada fila es independiente. Una partida completa produce más
+de un centenar de estados sucesivos, y dos estados consecutivos difieren en
+una sola acción atómica. Todos ellos comparten, además, la misma etiqueta,
+determinada por el desenlace de la partida.
 
-La consecuencia es directa y la Figura~\ref{fig:particion} la representa. Si
-esos estados se reparten al azar entre entrenamiento y prueba, el modelo
-acaba evaluándose sobre situaciones casi idénticas a las que ya vio, y la
-cifra resultante mide memoria antes que capacidad de generalizar. Sobre la
+La Figura~\ref{fig:particion} representa la consecuencia. Si esos estados se
+reparten al azar entre entrenamiento y prueba, el modelo acaba evaluándose
+sobre situaciones casi idénticas a las que ya vio, y la cifra resultante
+mide memoria más que capacidad de generalizar. Sobre la
 muestra auditada, una partición aleatoria por fila colocaría prácticamente
 todas las partidas a ambos lados de la división.
 
@@ -203,22 +204,21 @@ agrupada mantiene cada partida completa en un solo lado.}
 \label{fig:particion}
 \end{figure}
 
-Este riesgo ya se ha observado en la práctica. Brill \textit{et al.} demuestran
-que, cuando varias observaciones de una partida comparten la misma etiqueta
-de resultado, el
-sesgo y la varianza de los estimadores aumentan y el tamaño de muestra
-efectivo se reduce por debajo del número de filas
-\cite{brill_winprob_2026}. Karbalaie \textit{et al.} miden este efecto sobre
-datos de medidas repetidas y encuentran que el acierto de un mismo modelo
-pasa de 0.91 con validación estratificada a 0.66 con validación que respeta la agrupación, una
-diferencia producida enteramente por la regla de partición
-\cite{karbalaie_participantaware_2026}. Ignorar la estructura de las partidas
-puede cambiar por completo las conclusiones. El modelo podría parecer preciso
-solo porque se evalúa con estados muy parecidos a los que ya vio.
+Este riesgo está documentado en la literatura. Brill \textit{et al.}
+muestran, mediante simulación, que cuando varias observaciones de una
+partida comparten la misma etiqueta de resultado, el sesgo y la varianza de
+los estimadores aumentan y el tamaño de muestra efectivo queda por debajo
+del número de filas \cite{brill_winprob_2026}. Karbalaie \textit{et al.}
+miden este efecto sobre datos de medidas repetidas: el acierto de un mismo
+modelo pasa de 0.91 con validación estratificada a 0.66 con validación que
+respeta la agrupación, y la única diferencia entre ambos casos es la regla
+de partición \cite{karbalaie_participantaware_2026}. Ignorar la estructura
+de las partidas puede, por tanto, cambiar las conclusiones, porque el modelo
+parecería preciso solo por evaluarse con estados muy parecidos a los que ya
+vio.
 
 Por esa razón, el control de la fuga de información se trata aquí como parte
-del problema de investigación y no como una precaución técnica que se
-menciona al final.
+del problema de investigación y no como una precaución secundaria.
 
 \subsection{Pregunta de investigación}
 \label{subsec:pregunta}
@@ -260,10 +260,12 @@ ordenar posiciones.
 
 \noindent\textbf{Criterios de evaluación.} H1 se debilita si, en la ventana
 temprana, el modelo no supera de forma clara al azar, o si su desempeño no
-crece al avanzar la partida una vez controlada su duración. H2 se refuta si
-un modelo restringido al número de turno y a la identidad del mazo iguala al
-modelo que emplea el estado completo. En ese caso, la capacidad predictiva
-provendría del emparejamiento y no de la situación de juego. H3 se refuta si
+crece al avanzar la partida una vez controlada su duración. H2 se refuta si,
+en la etapa temprana, un modelo restringido al número de turno, a quién
+juega primero y a los Pok\'emon activos, usados como aproximación a la
+identidad del mazo, iguala al modelo que emplea el estado completo. En ese
+caso, la capacidad predictiva provendría del emparejamiento y no de la
+situación de juego. H3 se refuta si
 las medidas de calidad probabilística no se degradan más rápido que las de
 ordenamiento bajo la partición cronológica.
 
@@ -291,9 +293,11 @@ partir de las características observables del estado de la partida, mediante
 modelos clásicos de aprendizaje automático evaluados bajo un protocolo que
 controle de forma explícita la fuga de información.
 
-\noindent\textbf{Objetivos específicos.} Los tres primeros descomponen la
-pregunta general, los tres siguientes construyen las condiciones que hacen
-interpretable la respuesta, y el último lleva el estimador a un uso real.
+\noindent\textbf{Objetivos específicos.} Los tres primeros corresponden a las
+tres dimensiones de la pregunta general: evolución, generalización
+estructural y estabilidad temporal. Los tres siguientes construyen las
+condiciones que hacen interpretable la respuesta, y el último lleva el
+estimador a un uso real.
 
 \begin{enumerate}
   \item \textbf{Caracterizar la evolución de la estimación.} Medir la
@@ -325,30 +329,17 @@ interpretable la respuesta, y el último lleva el estimador a un uso real.
         inválidas, errores del modelo y consultas adversas.
 \end{enumerate}
 
-Los objetivos se descomponen en tres dimensiones:
-
-\begin{enumerate}
-  \item \textbf{Evolución.} Cómo cambia la calidad de la estimación conforme
-        avanza la partida.
-  \item \textbf{Generalización estructural.} Si la estimación se sostiene
-        sobre partidas y mazos que el modelo no vio durante el
-        entrenamiento.
-  \item \textbf{Estabilidad temporal.} Si el desempeño se mantiene cuando la
-        población de agentes y de mazos cambia con el tiempo.
-\end{enumerate}
-
 \subsection{Contribución esperada}
 \label{subsec:contribucion}
 
 Se esperan cuatro contribuciones.
 
-La primera contribución consiste en estimar la probabilidad de victoria a 
-partir del estado actual de una partida de cartas, un enfoque que no se 
-había estudiado antes en este juego. En particular, el perfil de capacidad 
-predictiva por etapa de la
-partida, que existe para otros juegos pero no para este dominio, cuya
-estructura de recursos, cartas de premio, asignación de energía, banca y
-líneas de evolución, difiere de la de los juegos donde la tarea se ha
+La primera es estimar la probabilidad de victoria a partir del estado
+actual de una partida del Pok\'emon TCG, tarea para la que no se localizó
+trabajo previo. En particular, se aporta el perfil de capacidad predictiva
+por etapa de la partida, que existe para otros juegos pero no para este. Su
+estructura de recursos (cartas de premio, asignación de energía, banca y
+líneas de evolución) difiere de la de los juegos donde la tarea se ha
 abordado.
 
 La segunda es un protocolo de evaluación cuyos controles de fuga están
@@ -377,9 +368,9 @@ continuamente \cite{bertram_cardrepresentations_2024}.
 \subsection{Estructura del documento}
 \label{subsec:estructura}
 
-La Sección~\ref{sec:relacionados} revisa la literatura en tres ejes, el
+La Sección~\ref{sec:relacionados} revisa la literatura en tres ejes (el
 problema y su dominio, las técnicas del \textit{track} seleccionado y el
-conjunto de datos, y cierra identificando las brechas. La
+conjunto de datos) y cierra identificando las brechas. La
 Sección~\ref{sec:baseline} declara el punto de referencia externo y discute
 su comparabilidad. La Sección~\ref{sec:metodologia} presenta la
 formalización, el protocolo experimental y el plan de modelos de referencia.

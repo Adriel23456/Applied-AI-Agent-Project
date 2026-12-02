@@ -18,9 +18,9 @@ consume tal como se evaluó en la Sección~\ref{sec:resultados}.
 \subsection{Arquitectura}
 \label{subsec:arquitectura}
 
-El agente responde preguntas sobre una partida, como quién va ganando, por qué,
-cómo cambió la probabilidad y qué tan confiable es la estimación. Lo hacen
-cuatro roles (Fig.~\ref{fig:agente}):
+El agente responde preguntas sobre una partida, como quién va ganando, por
+qué, cómo cambió la probabilidad y qué tan confiable es la estimación. Para
+ello usa cuatro roles (Fig.~\ref{fig:agente}):
 \begin{itemize}
   \item \textbf{Planificador} (Claude): convierte la pregunta en un plan,
         es decir, qué herramientas llamar y con qué argumentos. No ve el
@@ -37,7 +37,7 @@ cuatro roles (Fig.~\ref{fig:agente}):
 
 El planificador y el redactor son dos llamadas separadas a Claude, cada una
 sin herramientas. Así, el modelo de lenguaje decide y redacta, pero nunca
-produce una cifra. Toda probabilidad sale del modelo final a través de una
+calcula una cifra: toda probabilidad sale del modelo final a través de una
 herramienta.
 
 \begin{figure}[!t]
@@ -129,10 +129,10 @@ partida con sus puntos de giro y la posición actual.}
 
 \noindent\textbf{Consumo verificable del modelo.} En 642 estados de cuatro
 partidas reales de prueba, la probabilidad que entrega el agente es
-idéntica a la del modelo exportado (diferencia máxima 0.0). La
-Sección~\ref{subsec:agente} preveía verificar el consumo reemplazando el
-modelo por B0. Se prefirió esta comparación directa, que muestra que el
-agente usa exactamente el modelo evaluado.
+idéntica a la del modelo exportado (diferencia máxima 0.0). El plan inicial
+era verificar el consumo reemplazando el modelo por B0, pero se prefirió
+esta comparación directa, que muestra que el agente usa exactamente el
+modelo evaluado.
 
 \subsection{Protocolo de validación}
 \label{subsec:protocoloagente}
@@ -181,8 +181,9 @@ Latencia p95 de una consulta (N2) & 31 s & $<$ 90 s\\
 \end{tabularx}
 \end{table}
 
-\noindent\textbf{Nivel N1.} De 35 casos, la primera corrida aprobó 32,
-falló 2 y dejó 1 como registro. Las dos fallas se corrigieron:
+\noindent\textbf{Nivel N1.} De los 35 casos, la primera corrida aprobó 32 y
+falló 2. El caso restante no tenía criterio de aprobación y solo se
+registró. Las dos fallas se corrigieron:
 \begin{itemize}
   \item La partida más larga de prueba (1\,398 pasos) tardaba 56.6 s en
         evaluarse, contra un límite de 30 s, porque el modelo se llamaba
@@ -210,9 +211,10 @@ cambios distintos en el simulador sobre un mismo estado real, con la
 dirección esperada fijada antes. Diez tuvieron la dirección esperada: todos
 los de premios, mazo, puntos de vida y banca. Por ejemplo, dejar al
 jugador sin mazo bajó su probabilidad de 66.1 a 1.7\,\%. Las condiciones
-de quemado, dormido y paralizado no la movieron, por lo poco que aparecen en
-el entrenamiento, y agregar energías al Pok\'emon activo la bajó, una
-asociación del modelo que no es causal.
+de quemado, dormido y paralizado no la movieron, probablemente porque
+aparecen poco en el entrenamiento. Agregar energías al Pok\'emon activo la
+bajó, lo que refleja una asociación aprendida del corpus y no un efecto
+causal.
 
 \subsection{Fragilidad}
 \label{subsec:fragilidad}
@@ -222,11 +224,12 @@ seguridad. Al inicio de la partida el agente siempre avisa (30 de 30
 errores muy seguros con advertencia). En medio y final, 50 de 60 errores
 muy seguros llegan sin ninguna advertencia, y el agente incluso los
 presenta como fiables, porque cita el AUC alto de la etapa final. Ninguna
-regla se activa porque el modelo está seguro y el estado está dentro del dominio.
+regla se activa, porque el modelo está seguro y el estado está dentro del
+dominio.
 
 El verificador detecta cifras inventadas, advertencias omitidas,
 porcentajes sin predicción y promesas de certeza. No detecta una cifra
 real usada para una conclusión equivocada, una etiqueta mal usada ni una
-contribución SHAP leída como causa. Estas fallas no se resuelven con más
-reglas, sino con límites declarados al usuario
+contribución SHAP leída como causa. Estas fallas son difíciles de detectar
+con reglas, por lo que se declaran como límites al usuario
 (Sección~\ref{sec:etica}).

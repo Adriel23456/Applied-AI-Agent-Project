@@ -10,10 +10,9 @@
 
 Esta sección describe el diseño experimental, fijado antes de entrenar
 cualquier modelo. Las magnitudes que se citan aquí son propiedades del
-corpus, establecidas en la Sección~\ref{sec:analisistecnico}. Las cifras de
-desempeño se reportan en la Sección~\ref{sec:resultados}, y las desviaciones
-respecto de este diseño se declaran en la
-Sección~\ref{subsec:desviaciones}.
+corpus, descritas en la Sección~\ref{sec:analisistecnico}. Las cifras de
+desempeño se reportan en la Sección~\ref{sec:resultados}, y los cambios
+respecto de este diseño, en la Sección~\ref{subsec:desviaciones}.
 
 \subsection{Formalización del problema}
 \label{subsec:formalizacion}
@@ -104,15 +103,14 @@ los siguientes.
         $\mathcal{F}$ que minimiza el valor total de la expresión.
 \end{itemize}
 
-Dos puntos a tomar en cuenta sobre su papel en este trabajo. La primera es que el objetivo
-no consiste en clasificar victoria o derrota, sino en producir una
-probabilidad utilizable. Al minimizar esta expresión, el modelo aprende
-probabilidades que reflejan la frecuencia real de victoria. Por eso, esta
-función de ajuste permite evaluar si sus probabilidades son confiables. La
-segunda es que tanto $f$ como los
-parámetros de preprocesamiento se ajustan exclusivamente con los datos de
-entrenamiento de cada pliegue. Emplear datos de validación o prueba en ese
-ajuste constituiría fuga de información.
+Hay dos puntos importantes sobre su papel en este trabajo. El primero es que
+el objetivo no es clasificar victoria o derrota, sino producir una
+probabilidad utilizable. Al minimizar esta expresión, el modelo tiende a
+producir probabilidades que reflejan la frecuencia real de victoria, y por
+eso tiene sentido evaluar después si esas probabilidades son confiables. El
+segundo es que tanto $f$ como los parámetros de preprocesamiento se ajustan
+solo con los datos de entrenamiento de cada pliegue. Usar datos de
+validación o prueba en ese ajuste sería fuga de información.
 
 \subsubsection{Unidad de observación y unidad independiente}
 
@@ -139,16 +137,15 @@ dos subconjuntos $A$ y $B$ de una división,
   \{\, g_i : i \in A \,\} \;\cap\; \{\, g_i : i \in B \,\} \;=\; \emptyset ,
 \end{equation}
 es decir, ninguna partida aporta observaciones a más de un subconjunto. Esta
-es la formulación del argumento de tamaño muestral efectivo de Karbalaie
+restricción aplica el argumento de tamaño muestral efectivo de Karbalaie
 \textit{et al.}: la unidad independiente es la partida y no la fila
 \cite{karbalaie_participantaware_2026}.
 
-Se conservan todas las observaciones de cada partida, sin submuestreo. La
-alternativa de retener una sola por partida resultaría intuitivamente
-atractiva, pues produciría filas independientes, pero Brill \textit{et al.}
-reportan que es peor, porque el conjunto completo aporta información sobre la
-estructura del espacio de características que se pierde al descartar
-observaciones \cite{brill_winprob_2026}.
+Se conservan todas las observaciones de cada partida, sin submuestreo.
+Retener una sola por partida produciría filas independientes, pero Brill
+\textit{et al.} reportan que es peor, porque al descartar observaciones se
+pierde información sobre la estructura del espacio de características
+\cite{brill_winprob_2026}.
 
 \subsubsection{Definición del desenlace y exclusiones}
 
@@ -157,19 +154,20 @@ resuelve el desenlace en prácticamente la totalidad de los casos auditados.
 Dos grupos se excluyen, con la regla declarada antes de examinar los datos
 de prueba.
 
-Los empates se excluyen. Su volumen es demasiado
-reducido para sostener una tercera clase. Hay 119 partidas, el 0.22\,\% del
-corpus. Las partidas terminadas de forma anómala, por agotamiento de tiempo,
-error o estado inválido, tienen ganador identificable, pero su final no
-procede de la dinámica del juego, de modo que se apartan del entrenamiento
-principal. En el corpus final no se encontró ninguna.
+Los empates se excluyen porque son demasiado pocos para formar una tercera
+clase: 119 partidas, el 0.22\,\% del corpus. Las partidas terminadas de
+forma anómala, por agotamiento de tiempo, error o estado inválido, tienen
+ganador identificable, pero su final no procede de la dinámica del juego,
+de modo que se apartan del entrenamiento principal. En el corpus final no
+se encontró ninguna.
 
 Dentro de cada partida se excluyen además dos tipos de estado. Los de
-preparación, anteriores al reparto de los premios, no describen todavía una
+preparación, anteriores al reparto de los premios, todavía no describen una
 posición de juego. Los ya resueltos, en que el tablero muestra a un jugador
 sin premios por tomar o sin Pok\'emon en juego, tienen desenlace conocido y
-suman el 0.2\,\% de los estados. Casi ninguna partida termina por premios. En
-la muestra inspeccionada, una de cada 300.
+suman el 0.2\,\% de los estados. Esa proporción es coherente con que casi
+ninguna partida termine por premios: en la muestra inspeccionada, una de
+cada 300.
 
 \subsection{Tubería propuesta}
 \label{subsec:pipeline}
@@ -314,10 +312,10 @@ Tres decisiones de esa tubería requieren justificación.
 distinguiendo entre la información propia y la del oponente, en lugar de
 identificarlos por su posición en la mesa. Así el modelo aprende a comparar
 magnitudes y no a asociar el desenlace con una posición concreta. La
-auditoría hace necesaria esta transformación. En los días tardíos de la
-muestra, la posición en la mesa y el orden de turno coinciden casi siempre,
-de modo que sin normalizar, la posición se convertiría en un atajo
-disponible.
+auditoría mostró que esta transformación es necesaria: en los días tardíos
+de la muestra, la posición en la mesa y el orden de turno coinciden casi
+siempre, de modo que, sin normalizar, el modelo podría usar la posición como
+atajo.
 
 \noindent\textbf{Ajuste del preprocesamiento dentro del pliegue.} Los
 parámetros de escalado, codificación de categóricas, imputación y
@@ -327,9 +325,9 @@ de particionar constituye fuga de información aunque el modelo se ajuste
 después de la partición \cite{sasse_leakage_2025}.
 
 \noindent\textbf{Materialización única.} La tabla se escribe una sola vez en
-formato columnar. El costo computacional dominante es el análisis de las
-repeticiones, no el entrenamiento, de modo que repetir esa lectura en cada
-experimento sería el cuello de botella del proyecto.
+formato columnar. La parte más costosa es leer y analizar las repeticiones,
+no entrenar, así que repetir esa lectura en cada experimento sería el cuello
+de botella del proyecto.
 
 \subsection{Protocolo experimental}
 \label{subsec:protocolo}
@@ -347,18 +345,18 @@ al final.
 El conjunto de calibración se reserva de forma explícita porque la
 corrección de probabilidades debe ajustarse sobre datos que el modelo no vio
 durante el entrenamiento \cite{silvafilho_calibration_2023}. Niculescu-Mizil
-y Caruana detallan la consecuencia de incumplirlo. Si el modelo separa
-perfectamente el conjunto sobre el que se calibra, la transformación
-aprendida degenera \cite{niculescumizil_probabilities_2005}.
+y Caruana muestran qué pasa si no se cumple: si el modelo separa
+perfectamente el conjunto sobre el que se calibra, la corrección aprendida
+deja de ser útil \cite{niculescumizil_probabilities_2005}.
 
-La alternativa de particionar por fila se rechaza sobre bases medidas y no
-de principio. Sobre la muestra auditada, una partición aleatoria por
-observación colocaría prácticamente todas las partidas a ambos lados de la
-división, de modo que el conjunto de prueba contendría situaciones casi
-idénticas a las de entrenamiento. Karbalaie \textit{et al.} cuantifican el
-efecto de ese error sobre datos con estructura comparable: un mismo modelo
-pasa de 0.91 de acierto bajo validación a 0.66 bajo validación
-que respeta la agrupación \cite{karbalaie_participantaware_2026}.
+La partición por fila se rechaza con base en una medición. Sobre la muestra
+auditada, una partición aleatoria por observación colocaría prácticamente
+todas las partidas a ambos lados de la división, y el conjunto de prueba
+contendría situaciones casi idénticas a las de entrenamiento. Karbalaie
+\textit{et al.} cuantifican el efecto de ese error sobre datos con
+estructura comparable: un mismo modelo pasa de 0.91 de acierto con
+validación estratificada a 0.66 con validación que respeta la agrupación
+\cite{karbalaie_participantaware_2026}.
 
 Una ventaja de este corpus respecto de los escenarios que estudian Figueiredo
 y Mendes es que la agrupación no requiere inferirse: el identificador de
@@ -406,14 +404,14 @@ y antes de entrenar, y consta de tres pasos verificables:
 
 En el corpus final, 362 cartas distintas aparecen como Pok\'emon activo. En
 A, mover 20 partidas cortas al entrenamiento deja la cobertura completa. En
-C se mueven 18 partidas no reservadas, y 11 cartas existen solo en mazos
-reservados. Afectan al 0.061\,\% de las filas de prueba. En B la regla no se
-aplica, porque mover al entrenamiento partidas de días posteriores sería
-fuga temporal, porque 157 cartas aparecen solo después de los días de
-entrenamiento y afectan entre el 0.86\,\% y el 1.20\,\% de las filas de
-validación, calibración y prueba, como parte del cambio que ese escenario
-mide. Dado que el modelo principal no emplea identificadores de carta, la
-cobertura solo condiciona la comparación restringida de H2.
+C se mueven 18 partidas no reservadas, y quedan 11 cartas que solo existen
+en mazos reservados, presentes en el 0.061\,\% de las filas de prueba. En B
+la regla no se aplica, porque mover al entrenamiento partidas de días
+posteriores sería fuga temporal. Allí, 157 cartas aparecen solo después de
+los días de entrenamiento y afectan entre el 0.86\,\% y el 1.20\,\% de las
+filas de validación, calibración y prueba, como parte del cambio que ese
+escenario mide. Como el modelo principal no usa identificadores de carta,
+la cobertura solo afecta a la comparación restringida de H2.
 
 La evaluación sobre cartas no vistas, si llega a realizarse, se declara como
 experimento independiente y con su propia partición, separado del protocolo
@@ -421,16 +419,16 @@ principal y reportado por separado.
 
 \subsubsection{Tres escenarios de generalización}
 
-Los tres responden preguntas distintas y se reportan por separado. La Tabla~\ref{tab:protocolos} los resume y los liga a las
-dimensiones de la pregunta de investigación.
+Los tres responden preguntas distintas y se reportan por separado. La
+Tabla~\ref{tab:protocolos} los resume y los liga a las dimensiones de la
+pregunta de investigación.
 
-Para seleccionar una única configuración común de B3, se comparan únicamente
-las configuraciones finalistas con los mismos hiperparámetros evaluadas en los
-tres escenarios. La selección usa el macro-promedio simple del AUC global en
-validación, con el mismo peso para A, B y C. Este valor se usa exclusivamente
-como criterio de selección y no se presenta como una métrica de desempeño. Los
-resultados finales de A, B y C, junto con log loss y Brier, se informan por
-separado.
+Para elegir una única configuración común de B3, se comparan solo las
+configuraciones finalistas, con los mismos hiperparámetros en los tres
+escenarios, mediante el promedio simple del AUC de validación de A, B y C.
+Ese promedio sirve únicamente para seleccionar y no se presenta como
+métrica de desempeño. Los resultados finales de cada escenario se informan
+por separado.
 
 \begin{table}[!t]
 \centering
@@ -458,13 +456,14 @@ completos: del 18 al 25 de junio al entrenamiento, el 7 de julio a
 validación, el 11 de julio a calibración, y el 15 y el 22 de julio a prueba.
 El 17 de junio se mantiene fuera por corresponder a un arranque parcial de
 la competencia. Ningún día mostró una concentración de mazos que justificara
-reservarlo: con los mazos definidos como el conjunto de Pok\'emon que cada
-jugador pone en juego, el mínimo diario fue de 274 mazos distintos frente a
+excluirlo: si se define el mazo como el conjunto de Pok\'emon que cada
+jugador pone en juego, el mínimo diario fue de 274 mazos distintos, frente a
 una mediana cercana a 450.
 
-Este escenario implementa la separación entre aprender y predecir que Kaufman
-\textit{et al.} describen \cite{kaufman_leakage_2011}, y responde a la
-evidencia de que la población de estrategias evoluciona de forma continua
+Este escenario aplica la separación entre los datos para aprender y los
+datos para predecir que describen Kaufman \textit{et al.}
+\cite{kaufman_leakage_2011}, y responde a la evidencia de que las
+estrategias dominantes cambian de forma continua
 \cite{saravanan_metadiscovery_2024}. Hodge \textit{et al.} adoptan una
 partición equivalente para no emplear datos posteriores en la predicción de
 eventos anteriores \cite{hodge_winprediction_2021}.
@@ -474,29 +473,27 @@ de prueba, respetando la condición de cobertura de cartas del apartado
 anterior. El arquetipo se identifica por el Pok\'emon principal, el que más
 tiempo permanece activo en la partida: toda partida en que alguno de los dos
 jugadores emplee uno de los 33 principales reservados va a prueba, y el
-resto se reparte al azar. Esas partidas son el 15.1\,\% del corpus. Es el
-diseño que separa la memorización de contenido conocido de la
-interpretación del estado
+resto se reparte al azar. Esas partidas son el 15.1\,\% del corpus. Este
+diseño permite distinguir si el modelo memoriza contenido conocido o
+interpreta el estado
 \cite{bertram_cardrepresentations_2024,angliss_vgcbench_2026}. Mide
-arquetipos nuevos y no cartas nuevas: casi todas las cartas de un mazo
-reservado aparecen también en otros mazos del entrenamiento.
+arquetipos nuevos y no cartas nuevas, porque casi todas las cartas de un
+mazo reservado aparecen también en otros mazos del entrenamiento.
 
 \subsubsection{Estrategia de validación}
 
 Los hiperparámetros se seleccionan mediante validación cruzada agrupada por
-partida sobre el subconjunto de entrenamiento. Emplear la variante por
-defecto, que asume independencia entre observaciones, anularía el control
-establecido en la partición.
+partida sobre el subconjunto de entrenamiento. La variante por defecto, que
+asume independencia entre observaciones, anularía el control establecido en
+la partición.
 
-Karbalaie \textit{et al.} reportan que la validación cruzada agrupada por
-grupos coincide con el diseño de dejar un grupo fuera dentro de 0.02 de
-acierto y a un costo un orden de magnitud menor
-\cite{karbalaie_participantaware_2026}, lo que resulta decisivo cuando la
-unidad de agrupación se cuenta en decenas de miles. Se prefiere un diseño
-anidado allá donde el presupuesto computacional lo permita, puesto que tanto
-ese trabajo como Sasse \textit{et al.} identifican el sesgo de selección como
-una fuga residual cuando los mismos pliegues sirven para ajustar y para
-evaluar \cite{sasse_leakage_2025}.
+Karbalaie \textit{et al.} reportan que la validación cruzada por grupos
+queda a menos de 0.02 de acierto del diseño de dejar un grupo fuera, con un
+costo un orden de magnitud menor \cite{karbalaie_participantaware_2026}.
+Esto es importante cuando hay decenas de miles de partidas. Se prefiere un
+diseño anidado cuando el cómputo lo permite, porque ese trabajo y Sasse
+\textit{et al.} señalan que usar los mismos pliegues para ajustar y para
+evaluar introduce un sesgo de selección \cite{sasse_leakage_2025}.
 
 \subsubsection{Métricas}
 
@@ -571,12 +568,11 @@ sistemáticamente sobreconfiado\\
 \end{tabularx}
 \end{table}
 
-Usamos el área bajo la curva como métrica principal por tres razones. Las
-victorias y derrotas están casi equilibradas, así que la exactitud aporta
-poco. Además, esta métrica no requiere fijar un umbral de decisión, algo que
-no podemos justificar porque aún no definimos el costo de cada error. Por
-último, es la única métrica con un resultado publicado en un juego de cartas
-similar.
+El área bajo la curva es la métrica principal por tres razones. No requiere
+fijar un umbral de decisión, que no puede justificarse sin definir el costo
+de cada tipo de error. Con clases casi equilibradas, es más informativa que
+la exactitud. Y es la única métrica con un resultado publicado en un juego
+de cartas similar.
 
 Las medidas de calibración se incluyen porque la evidencia indica que es la
 propiedad que primero se degrada bajo cambio de población
@@ -596,19 +592,20 @@ curva de precisión y exhaustividad.
 calibración puede cambiar según cómo se agrupen las predicciones
 \cite{silvafilho_calibration_2023}. Dimitriadis \textit{et al.} proponen
 una forma reproducible de construir estos gráficos y medir el error de
-calibración \cite{dimitriadis_reliability_2021}. Si esa herramienta está
-disponible, la usamos. Si no, usamos el método tradicional y aclaramos su
-limitación.
+calibración \cite{dimitriadis_reliability_2021}. El diseño prevé usar ese
+método si hay una implementación disponible y, si no, el agrupamiento
+tradicional, declarando su limitación.
 
 \subsubsection{Intervalos de confianza}
 
 Todo intervalo se obtiene por remuestreo sobre partidas, nunca sobre filas,
 por la misma razón que gobierna \eqref{eq:agrupacion}.
 
-Estos intervalos pueden subestimar la incertidumbre real. Brill \textit{et al.}
-encontraron que eran menos confiables de lo esperado cuando se separaban los
-estados de una misma partida. Incluso al mantenerlos juntos, la confiabilidad
-seguía por debajo del nivel previsto \cite{brill_winprob_2026}.
+Estos intervalos pueden subestimar la incertidumbre real. Brill \textit{et
+al.} encontraron que cubrían el valor real con menos frecuencia de la
+esperada cuando se separaban los estados de una misma partida, e incluso al
+mantenerlos juntos la cobertura seguía por debajo del nivel nominal
+\cite{brill_winprob_2026}.
 
 \subsection{Plan de modelos de referencia}
 \label{subsec:planbaselines}
@@ -645,37 +642,34 @@ La inclusión de B2 a B4 se apoya en la evidencia de que los conjuntos de
 
 \noindent\textbf{Sobre B1.} Hodge \textit{et al.} reportan que un modelo
 construido sobre una única característica alcanza un desempeño cercano al
-del conjunto completo \cite{hodge_winprediction_2021}. Un resultado análogo
-aquí constituiría un hallazgo y no un fracaso, y declararlo de antemano evita
-que, ante ese escenario, se busque justificar la complejidad del modelo con
-argumentos posteriores a los datos.
+del conjunto completo \cite{hodge_winprediction_2021}. Un resultado así
+sería un hallazgo y no un fracaso. Declararlo de antemano evita justificar
+después la complejidad del modelo con argumentos ajustados a los datos.
 
-\noindent\textbf{Sobre B2.} No se incluye por formalidad. Es el modelo que la
-evidencia revisada trata como referencia honesta: fue el algoritmo más común
-en los estudios de cambio temporal revisados \cite{guo_temporalshift_2021},
+\noindent\textbf{Sobre B2.} Según la literatura revisada, es una referencia
+sólida y no un simple trámite: fue el algoritmo más
+común en los estudios de cambio temporal \cite{guo_temporalshift_2021},
 quedó a 0.016 de acierto del mejor modelo en el corpus análogo de
 repeticiones \cite{bialecki_sc2egset_2023}, y fue de los menos inflados por
 un protocolo defectuoso \cite{karbalaie_participantaware_2026}.
 
-\noindent\textbf{Sobre B4.} Se emplea la implementación por histogramas
-disponible en la biblioteca de aprendizaje automático que sostiene el resto
-de la secuencia. La elección atiende a dos criterios. Maneja de forma nativa
-los valores ausentes, que en este corpus abundan por razones estructurales
-descritas en la Sección~\ref{subsec:imputacion}. Y comparte interfaz con B2 y
-B3, de modo que los cinco niveles se ejecutan bajo el mismo procedimiento sin
-código específico por modelo, lo que reduce la superficie donde puede
-introducirse una inconsistencia entre ejecuciones.
+\noindent\textbf{Sobre B4.} Se usa la implementación por histogramas de la
+misma biblioteca que el resto de modelos, por dos motivos. Maneja de forma
+nativa los valores ausentes, que en este corpus son estructurales
+(Sección~\ref{subsec:imputacion}). Y comparte interfaz con B2 y B3, así que
+los cinco niveles se ejecutan con el mismo procedimiento, sin código
+específico por modelo, lo que reduce el riesgo de inconsistencias entre
+ejecuciones.
 
-Como verificación de implementación se comparará B4 con LightGBM, con
-20 configuraciones y tres pliegues agrupados sobre las partidas comunes a
-los subconjuntos de entrenamiento de A, B y C. Una configuración se elegirá
-por AUC de validación cruzada antes de consultar la validación fija, y se
-reajustará con el entrenamiento propio de cada escenario. Para sustituir B4,
-se exigirá en cada escenario que el intervalo percentil del 95\,\% para la
-diferencia de AUC sea positivo, usando 1000 remuestreos emparejados de
-partidas, y que no aumenten los valores observados de log loss ni Brier.
-En caso contrario se mantendrá B4. Esta regla sirve para selección y no
-sustituye la evaluación final ni demuestra relevancia práctica de la mejora.
+Como control de implementación, B4 se compara con LightGBM con el mismo
+presupuesto de búsqueda (20 configuraciones y tres pliegues agrupados sobre
+las partidas comunes al entrenamiento de A, B y C). La configuración se
+elige por AUC de validación cruzada antes de consultar la validación fija y
+se reajusta con el entrenamiento de cada escenario. LightGBM solo
+sustituiría a B4 si, en cada escenario, el intervalo del 95\,\% de la
+diferencia de AUC, obtenido con 1000 remuestreos emparejados de partidas,
+fuera positivo y no empeoraran la log loss ni el Brier. Esta regla sirve
+solo para elegir la implementación y no sustituye la evaluación final.
 
 \subsubsection{Ablaciones por familia de características}
 
@@ -692,11 +686,11 @@ identidad del mazo, no como representación completa de su composición. El
 modelo de 64 características que añade esos IDs al estado completo es una
 ablación distinta de la comparación restringida.
 
-Una ganancia grande del bloque de contexto de mazo se interpreta como
-evidencia de memorización del conjunto de estrategias dominante y no de
-comprensión del estado: una representación que identifica el contenido en
-lugar de describirlo puede ser excelente dentro de la distribución e inútil
-fuera de ella \cite{bertram_cardrepresentations_2024}.
+Si el contexto de mazo aporta mucho, se interpreta como señal de que el
+modelo memoriza las estrategias dominantes en lugar de leer el estado. Una
+representación que identifica el contenido en lugar de describirlo puede
+funcionar muy bien dentro de la distribución y fallar fuera de ella
+\cite{bertram_cardrepresentations_2024}.
 
 \subsubsection{Recalibración}
 \label{subsec:recalibracion}
@@ -706,29 +700,25 @@ Niculescu-Mizil y Caruana reportan que algunos modelos suelen asignar
 probabilidades que no corresponden bien con la frecuencia real de los
 resultados. La regresión logística, en cambio, puede estar bien calibrada
 sin corrección y deteriorarse si se la recalibra
-\cite{niculescumizil_probabilities_2005}. El procedimiento mide por tanto la
-calibración de cada modelo antes de decidir si corregirla, y reporta ambas
-mediciones, porque los mismos autores muestran que el ordenamiento de los
-modelos según la calidad de sus probabilidades difiere antes y después de la
-corrección.
+\cite{niculescumizil_probabilities_2005}. Por eso se mide la calibración de
+cada modelo antes de decidir si corregirla, y se reportan ambas mediciones,
+porque los mismos autores muestran que el orden de los modelos según la
+calidad de sus probabilidades cambia antes y después de la corrección.
 
-Se adopta la regresión isotónica, siguiendo el criterio de tamaño de conjunto
-de calibración que esos autores establecen: por encima del orden del millar
-de casos, la isotónica iguala o supera a la alternativa paramétrica, y el
-subconjunto reservado en la partición $60/15/10/15$ excede ese
-umbral. Ojeda \textit{et al.} recomiendan métodos basados en regresión
-cuando el objetivo es transferir a poblaciones externas
-\cite{ojeda_calibrating_2023}; dado que el escenario B constituye
-precisamente ese caso, se reporta la calibración bajo ambos escenarios y se
-contrasta si su recomendación aplica aquí.
+La opción preferida es la regresión isotónica, según el criterio de tamaño
+de esos autores: con más de unos mil casos de calibración, la isotónica
+iguala o supera a la alternativa paramétrica (Platt), y el subconjunto
+reservado en la partición $60/15/10/15$ supera ese tamaño. Ojeda
+\textit{et al.} recomiendan métodos basados en regresión cuando se quiere
+transferir a poblaciones externas \cite{ojeda_calibrating_2023}. Como el
+escenario B representa ese caso, la calibración se reporta en A y en B.
 
 \subsection{Plan de explicabilidad}
 \label{subsec:explicabilidad}
 
-La contribución no puede ser una puntuación aislada: la pregunta sustantiva
-es cuáles características del estado transportan información sobre la
-victoria. Se emplean cuatro instrumentos, cada uno ligado a una pregunta
-distinta.
+Además de medir el desempeño, interesa saber qué características del estado
+transportan información sobre la victoria. El diseño prevé cuatro
+instrumentos, cada uno ligado a una pregunta distinta.
 
 Los \textbf{coeficientes de la regresión logística} permiten revisar si
 cada característica se relaciona con la victoria en la dirección esperada
@@ -736,17 +726,17 @@ según las reglas del juego.
 
 La \textbf{importancia por permutación} mide cuánto cambia el resultado al
 alterar una característica dentro de cada partida, manteniendo juntos los
-estados relacionados. La importancia puede variar según cómo se dividan las
-partidas para evaluar el modelo
+estados relacionados, porque la importancia puede variar según cómo se
+dividan las partidas para evaluar el modelo
 \cite{karbalaie_participantaware_2026}.
 
 Las \textbf{ablaciones por familia} responden cuánto vale cada bloque del
 diccionario.
 
-Los \textbf{valores de atribución por instancia} se emplean solo cuando el
-modelo seleccionado es un conjunto de árboles y la pregunta es por qué una
-posición concreta recibió una puntuación concreta, que es lo que los tres
-instrumentos anteriores no pueden responder.
+Los \textbf{valores de atribución por instancia} (SHAP) responden por qué
+una posición concreta recibió una probabilidad concreta, algo que los tres
+instrumentos anteriores no pueden responder. Se aplican al modelo
+seleccionado si este es un conjunto de árboles.
 
 \subsection{Contrato de reproducibilidad}
 \label{subsec:reproducibilidad}
@@ -765,24 +755,22 @@ sus registros de procesamiento junto a los datos
 literatura sobre cambio temporal, donde el código estaba disponible en solo
 dos de quince estudios revisados \cite{guo_temporalshift_2021}.
 
-El diseño preveía repetir cada experimento sobre múltiples semillas y
-reportar la dispersión resultante, práctica que los tres trabajos
-metodológicos de referencia adoptan por razones equivalentes
+El diseño preveía repetir cada experimento con varias semillas y reportar
+la dispersión, como hacen los tres trabajos metodológicos de referencia
 \cite{grinsztajn_trees_2022,figueiredo_leakage_2024,brill_winprob_2026}. Por
-costo de cómputo se ejecutó con una sola semilla, desviación que se declara
-en la Sección~\ref{subsec:desviaciones}.
+costo de cómputo se usó una sola semilla, desviación que se declara en la
+Sección~\ref{subsec:desviaciones}.
 
 \subsection{Riesgos y mitigación}
 \label{subsec:riesgos}
 
-La Tabla~\ref{tab:leakage} presenta los principales riesgos de fuga,
-la evidencia observada y los controles aplicados. Además, se auditó la
-cobertura de cartas tras la partición y se fijaron las reglas de exclusión
-y las etapas de turno antes de consultar el conjunto de prueba. Los
+La Tabla~\ref{tab:leakage} presenta los principales riesgos de fuga, la
+evidencia observada y los controles aplicados. Además, se auditó la
+cobertura de cartas tras la partición, y las reglas de exclusión y las
+etapas de turno se fijaron antes de consultar el conjunto de prueba. Los
 escenarios B y C evalúan los cambios de periodo y de arquetipo. En B, el
 cambio de versión del motor coincide con el cambio temporal, por lo que no
-es posible separar sus efectos. La calidad de las probabilidades se reporta
-junto con la capacidad de distinguir estados favorables y desfavorables.
+es posible separar sus efectos.
 
 Se esperaba que agrupar por partida redujera las métricas frente a una
 partición por fila, de acuerdo con la literatura

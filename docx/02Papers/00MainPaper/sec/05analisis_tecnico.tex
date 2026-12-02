@@ -16,10 +16,9 @@ el tratamiento de los valores ausentes y de los extremos, medir el balance
 de clases, y demostrar que la fuga de información está controlada. Esta
 sección desarrolla esos análisis.
 
-Todas las cifras que siguen proceden de una auditoría del corpus ejecutada
-antes de cualquier modelado, bajo una semilla fija y reproducible. Las
-magnitudes que aún no han sido medidas se nombran como pendientes y no se
-estiman.
+Salvo que se indique lo contrario, las cifras que siguen proceden de una
+auditoría del corpus ejecutada antes de cualquier modelado, con una semilla
+fija y reproducible.
 
 \subsection{Análisis exploratorio}
 \label{subsec:eda}
@@ -37,10 +36,8 @@ Dentro de esa muestra la auditoría analizó 52\,085 partidas a partir de unos
 180~GiB de datos, sin errores de lectura. La tabla materializada después
 sobre los mismos diez días contiene 55\,196 partidas y 7\,540\,389 estados,
 de los que 7\,286\,386 son utilizables para modelar: la plataforma siguió
-agregando partidas a esos días tras la auditoría. Las cifras descriptivas de
-esta sección proceden de la auditoría salvo que se indique lo contrario.
-Toda afirmación está limitada a esa muestra y no caracteriza los días no
-auditados.
+agregando partidas a esos días tras la auditoría. Las afirmaciones de esta
+sección se limitan a esa muestra y no describen los días no auditados.
 
 \subsubsection{Estructura y unidad de observación}
 
@@ -51,9 +48,9 @@ máximo 1\,035, porque un solo turno se descompone en muchas acciones
 atómicas.
 
 Esta diferencia importa al definir las etapas de la partida. Como la
-mediana de duración es de 13 turnos, usamos los datos para fijar los cortes
-en vez de elegirlos de forma arbitraria. Los cortes se establecieron antes
-de revisar los resultados de prueba.
+mediana es de 13 turnos, los cortes entre etapas se fijaron a partir de la
+distribución observada en el entrenamiento y no de forma arbitraria, y
+antes de revisar los resultados de prueba.
 
 Cada observación representa el estado del jugador al que le toca actuar. En
 una revisión de 139\,672 estados, el estado del jugador que no actuaba era
@@ -61,8 +58,8 @@ igual al que tenía en su turno anterior en el 98.8\,\% de los casos.
 Incluir ambos estados como observaciones separadas habría repetido casi la
 misma información y dado más peso a las partidas largas.
 
-Siete millones de observaciones frente a cincuenta y cinco mil partidas es el
-hecho estructural del que depende todo lo que sigue.
+La relación entre unos siete millones de estados y cincuenta y cinco mil
+partidas condiciona todo el diseño experimental.
 
 \subsubsection{Distribución del desenlace}
 
@@ -74,10 +71,11 @@ tasa de victoria del jugador que mueve primero es 0.5287.
 
 \subsubsection{Variación entre días}
 
-Los diez días auditados no son intercambiables. Medida con la divergencia de
-Jensen-Shannon entre el primer y el último día, la distribución de mazos es
-esencialmente disjunta, 1.0000, y la de agentes casi tanto, 0.9723,
-mientras que la duración de las partidas apenas varía, 0.1221.
+Los diez días auditados no son intercambiables. Según la divergencia de
+Jensen-Shannon entre el primer y el último día, en una escala de 0 a 1, la
+distribución de mazos es prácticamente disjunta (1.0000) y la de agentes
+casi tanto (0.9723), mientras que la duración de las partidas apenas varía
+(0.1221).
 
 La población cambió mucho durante la muestra. En el día con más variedad se
 observaron 1\,268 mazos distintos y 2\,309 agentes distintos. En otro día
@@ -86,16 +84,15 @@ puntuación mediana de los agentes seleccionados pasó de 628 el primer día a
 1\,141 en un día posterior.
 
 Varias versiones del motor coexisten en la muestra y están ordenadas en el
-tiempo, lo que significa que el tiempo de calendario y la versión del motor
-están confundidos. La auditoría no puede separar la evolución de las
-estrategias del cambio del simulador, y este trabajo reporta esa confusión en
-lugar de resolverla. Tres corpus comparables controlaron esa variable de
-forma explícita
+tiempo, de modo que la fecha y la versión del motor están confundidas. La
+auditoría no puede separar la evolución de las estrategias del cambio del
+simulador, y este trabajo reporta esa confusión en lugar de resolverla. Tres
+trabajos comparables controlaron esa variable de forma explícita
 \cite{hodge_winprediction_2021,xenopoulos_winprob_2022,saravanan_metadiscovery_2024};
 no poder hacerlo aquí es una limitación propia.
 
-Esa variación afecta a una característica concreta. En
-la tabla materializada, el jugador que mueve primero ocupa la primera
+Esa variación afecta a una característica concreta. En la tabla
+materializada, el jugador que mueve primero ocupa la primera
 posición en la mesa en el 76.4\,\% de las partidas del 17 de junio y en el
 100\,\% de las del 22 de julio. Por eso la tasa de victoria de la primera
 posición sube de 0.507 a 0.559 a lo largo de la muestra. Esto refleja la ventaja
@@ -108,8 +105,10 @@ de perspectiva descrita en la Sección~\ref{subsec:pipeline}.
 
 Un censo sobre 139\,672 estados encontró 34 campos presentes en la totalidad
 de las observaciones inspeccionadas: 11 globales, 13 por jugador y 10 por
-Pok\'emon. La tabla materializada conserva 64 características por estado,
-agrupadas en las familias de la Tabla~\ref{tab:diccionario}. El diccionario
+Pok\'emon. La tabla materializada conserva 64 características por estado:
+las 62 públicas del modelo principal y los dos identificadores de carta del
+contexto de mazo, agrupadas en las familias de la
+Tabla~\ref{tab:diccionario}. El diccionario
 completo, con los rangos observados, acompaña al código.
 
 \begin{table*}[!t]
@@ -188,11 +187,11 @@ comparación de H2, no en el modelo principal.
 \\
 \midrule
 
-Agrupación \newline \textit{(nunca características)} & --- &
+Agrupación \newline \textit{(fuera del vector)} & --- &
 Identificador de partida, fecha, paso y número de turno &
-Se conservan para agrupar, estratificar y asignar la etapa; excluidos del
-vector predictivo por construcción. El número de turno entra además como
-característica pública de progreso
+Se conservan aparte para agrupar, estratificar y asignar la etapa. Solo el
+número de turno, que es público, entra además como característica de
+progreso
 \\
 
 \bottomrule
@@ -211,10 +210,10 @@ defecto, según argumenta la Sección~\ref{subsec:imputacion}.
 
 Hodge \textit{et al.} incorporan además, para cada característica, el cambio
 respecto del instante anterior \cite{hodge_winprediction_2021}. Este trabajo
-no adopta esa construcción. La pregunta planteada concierne a la información
-contenida en un estado aislado, y añadir variación temporal introduciría un
-vector de fuga adicional, verificar que el instante anterior sea
-estrictamente anterior, cuya comprobación excede el alcance de esta etapa.
+no lo hace, por dos razones. La pregunta trata sobre la información de un
+estado aislado, y añadir esa variación obligaría a verificar que el
+instante usado sea estrictamente anterior, una fuente adicional de fuga
+cuya comprobación queda fuera del alcance.
 
 \subsection{Calidad de los datos}
 \label{subsec:calidad}
@@ -225,18 +224,17 @@ Las 52\,085 partidas revisadas se leyeron sin errores y tenían la misma
 estructura, aunque se generaron con distintas versiones del motor. El número
 de turno avanzó en orden en todas las partidas.
 
-Tres comprobaciones independientes de duplicidad devolvieron cero: ningún
-identificador de partida repetido, ningún resumen criptográfico repetido
-sobre los ficheros, y ninguna huella canónica repetida, calculada esta
-última sobre la semilla de configuración, ambos mazos en orden, la secuencia
-completa de acciones y el desenlace. Tampoco se registró ninguna partida de
-un agente contra sí mismo.
+Tres comprobaciones independientes de duplicidad no encontraron ningún
+caso: ningún identificador de partida repetido, ningún \textit{hash}
+repetido sobre los ficheros y ninguna huella canónica repetida. Esta última
+se calculó sobre la semilla de configuración, ambos mazos en orden, la
+secuencia completa de acciones y el desenlace. Tampoco se registró ninguna
+partida de un agente contra sí mismo.
 
-La duplicación exacta no es, por tanto, una preocupación. La duplicación
-funcional dentro de una partida es otra cuestión: las observaciones
-consecutivas son casi idénticas por construcción. Eso no es un defecto que
-deba eliminarse, es la estructura de dependencia de los datos, y se
-aborda agrupando, no deduplicando.
+Por tanto, no hay duplicados exactos. Dentro de una partida, en cambio, las
+observaciones consecutivas son casi idénticas por construcción. Eso no es un
+defecto que deba eliminarse, sino la estructura de dependencia de los
+datos, y se aborda agrupando, no eliminando filas.
 
 \subsubsection{Verificaciones sobre la tabla materializada}
 
@@ -252,12 +250,10 @@ Pok\'emon activo, caso que trata la Sección~\ref{subsec:imputacion}.
 \subsection{Valores ausentes e imputación}
 \label{subsec:imputacion}
 
-La política distingue dos mecanismos, porque tratarlos por igual sería un
-error. Emmanuel \textit{et al.} muestran que la eficacia relativa de los
-métodos de imputación se invierte según el conjunto evaluado
-\cite{emmanuel_missing_2021}. No hay una técnica que siempre sea mejor. La
-forma de tratar los datos faltantes debe depender de por qué faltan, no de
-aplicar siempre el mismo método.
+La política distingue dos mecanismos de ausencia. Emmanuel \textit{et al.}
+muestran que el mejor método de imputación cambia según el conjunto
+evaluado \cite{emmanuel_missing_2021}, así que el tratamiento debe depender
+de por qué faltan los datos y no de aplicar siempre el mismo método.
 
 \noindent\textbf{Ausencia estructural.} Un campo es nulo porque las reglas
 del juego determinan que no exista un valor en ese estado: no hay Pok\'emon
@@ -292,17 +288,17 @@ respecto de la estrategia adoptada.
 \subsection{Valores atípicos}
 \label{subsec:atipicos}
 
-En este corpus un valor extremo suele ser un atípico válido antes que un
+En este corpus, un valor extremo suele ser un atípico válido y no un
 error. El recuento de turnos alcanza 1\,035 frente a una mediana de 13, y
-una partida de esa duración merece investigación y no borrado: puede
+una partida de esa duración debe investigarse antes de borrarse: puede
 corresponder a un tiempo agotado, a un ciclo de acciones, a una interacción
-inusual de cartas, a un fallo del simulador o a una partida genuinamente
-larga, y esos cinco casos exigen respuestas distintas.
+inusual de cartas, a un fallo del simulador o a una partida realmente
+larga, y cada caso exige una respuesta distinta.
 
-El procedimiento es diagnóstico antes que correctivo. Los candidatos se
-marcan por dos vías separadas, que significan cosas distintas: distancia
-en distriución sobre las características de duración y recuento, y rangos
-imposibles según las reglas del juego. Las partidas marcadas se inspeccionan
+El procedimiento primero diagnostica y después corrige. Los candidatos se
+marcan por dos vías separadas: valores alejados de la distribución en las
+características de duración y recuento, y valores imposibles según las
+reglas del juego. Las partidas marcadas se inspeccionan
 caso por caso, y solo se eliminan los registros demostrablemente corruptos.
 
 Los criterios para dejar datos o características fuera del análisis se fijan
@@ -310,11 +306,11 @@ antes de revisar los resultados de prueba. Si se cambian después de ver esos
 resultados, la evaluación deja de ser imparcial
 \cite{kaufman_leakage_2011}.
 
-Cabe declarar un desacuerdo con la práctica de un corpus comparable: los
-autores de SC2EGSet reemplazaron por la mediana los valores que excedían
-tres desviaciones estándar \cite{bialecki_sc2egset_2023}. No se adopta esa
-regla aquí, porque en un juego por turnos la cola de la distribución de
-duración puede ser exactamente donde reside el comportamiento interesante.
+Esta decisión difiere de la de un corpus comparable: los autores de
+SC2EGSet reemplazaron por la mediana los valores que excedían tres
+desviaciones estándar \cite{bialecki_sc2egset_2023}. Aquí no se adopta esa
+regla, porque en un juego por turnos las partidas más largas pueden
+contener precisamente el comportamiento que interesa estudiar.
 
 \subsection{Desbalance de clases}
 \label{subsec:desbalance}
@@ -323,60 +319,51 @@ A nivel de partida el desenlace está cerca del equilibrio: 52.10\,\% frente
 a 47.70\,\%. Esa no es, sin embargo, la distribución que verá el modelo. La
 etiqueta se define desde la perspectiva del jugador que actúa, y cada
 partida aporta un número distinto de observaciones desde cada lado. Por eso,
-la proporción de victorias y derrotas en los datos finales depende de cómo
-se construyó la tabla.
-Medida sobre la tabla materializada, es 0.517 en las filas utilizables,
-mayor que 0.5 porque el ganador suele acumular más acciones propias, y se
-mantiene entre 0.497 y 0.527 en cada subconjunto de los tres escenarios.
+la proporción de victorias en los datos finales depende de cómo se
+construyó la tabla. En la tabla materializada es 0.517 en las filas
+utilizables, mayor que 0.5 porque el ganador suele acumular más acciones
+propias, y se mantiene entre 0.497 y 0.527 en cada subconjunto de los tres
+escenarios.
 
-La regla de decisión quedó fijada de antemano, de modo que no pudiera
-elegirse para acomodar un resultado.
+La regla de decisión se fijó de antemano, para que no pudiera elegirse
+según el resultado: \textbf{si el desbalance es leve, no se corrige}, que
+es el caso medido. Corregir un desbalance que no lo necesita distorsiona
+las probabilidades predichas, y esas probabilidades son la salida de este
+trabajo. Van den Goorbergh \textit{et al.} muestran que el submuestreo, el
+sobremuestreo y la generación sintética no mejoran de forma sistemática la
+capacidad de ordenar, y sí sobreestiman de manera pronunciada la
+probabilidad de la clase minoritaria \cite{vandenGoorbergh_imbalance_2022}.
 
-\noindent\textbf{Si el desbalance resulta leve, no se corrige}, que es el
-caso medido. Corregir un
-desbalance que no lo necesita distorsiona las probabilidades predichas, y
-esas probabilidades son la salida de este trabajo y no un subproducto. Van
-den Goorbergh \textit{et al.} muestran que el submuestreo, el sobremuestreo
-y la generación sintética no mejoran de forma sistemática la capacidad de
-ordenar, y sí sobreestiman de manera pronunciada la probabilidad de la clase
-minoritaria \cite{vandenGoorbergh_imbalance_2022}. Conviene precisar el
-alcance de esa referencia: no evalúa la ponderación de clases, de modo que
-no puede invocarse para preferir esa técnica.
-
-Se comparan alternativas dentro del pliegue de entrenamiento y se reporta
-su efecto tanto sobre la capacidad de ordenar como sobre la calidad de las
-probabilidades, dado que el desbalance
-afecta a ambas \cite{silvafilho_calibration_2023}. No se emplea
-sobremuestreo sintético sin justificación explícita, y en ningún caso fuera
-del pliegue de entrenamiento \cite{sasse_leakage_2025}.
+Si el desbalance hubiera sido marcado, el plan era comparar alternativas
+dentro del pliegue de entrenamiento y reportar su efecto sobre la capacidad
+de ordenar y sobre la calidad de las probabilidades, porque el desbalance
+afecta a ambas \cite{silvafilho_calibration_2023}, sin aplicar nunca
+sobremuestreo fuera de ese pliegue \cite{sasse_leakage_2025}.
 
 \subsection{Prevención de la fuga de información}
 \label{subsec:leakage}
 
-De esta subsección depende la validez de todo lo demás.
-
 \subsubsection{La estructura de dependencia, medida}
 
 Cada partida aporta en promedio unas 137 observaciones, y dos observaciones
-consecutivas difieren en una sola acción atómica. Las filas son por tanto
+consecutivas difieren en una sola acción atómica. Por tanto, las filas son
 fuertemente dependientes dentro de una partida e independientes solo entre
 partidas.
 
-La consecuencia se midió directamente: bajo una partición aleatoria por
+La consecuencia se midió directamente: con una partición aleatoria por
 observación, la fracción esperada de partidas presentes en ambos
-subconjuntos es 0.999945. El protocolo ingenuo contaminaría, en la práctica,
-la totalidad del corpus.
+subconjuntos es 0.999945. En la práctica, esa partición contaminaría todo
+el corpus.
 
 \subsubsection{Qué campos pueden usarse}
 
-Un campo puede existir en los datos y aun así ser inválido como
-característica. El criterio que gobierna es que el modelo solo puede emplear
-información de un instante no posterior al de la predicción
-\cite{kaufman_leakage_2011}, afinado por la pregunta que Sasse \textit{et
-al.} recomiendan hacerle a cada columna: si ese campo estaría disponible en
-el momento real de la decisión \cite{sasse_leakage_2025}. Aplicar esa prueba
-campo por campo produce cuatro clases, representadas en la
-Figura~\ref{fig:clasescampos}.
+Un campo puede existir en los datos y aun así no ser válido como
+característica. El criterio es que el modelo solo puede usar información de
+un instante no posterior al de la predicción \cite{kaufman_leakage_2011}.
+Sasse \textit{et al.} lo concretan en una pregunta para cada columna: si
+ese campo estaría disponible en el momento real de la decisión
+\cite{sasse_leakage_2025}. Aplicar esa prueba campo por campo produce
+cuatro clases, representadas en la Figura~\ref{fig:clasescampos}.
 
 \begin{figure}[!t]
 \centering
@@ -426,26 +413,25 @@ admitirse.}
 \label{fig:clasescampos}
 \end{figure}
 
-Dos exclusiones merecen justificación explícita. El campo que expone el mazo
-restante de cada jugador en orden está presente en la totalidad de las
-partidas y contiene información que ningún jugador posee en el
-momento de decidir. Y los nombres de agente actúan como sustituto de la
-habilidad: la mediana de puntuación de los agentes seleccionados sube de 628
-a más de 1\,100 a lo largo de la muestra. Así, el identificador del agente
-puede dar pistas sobre quién ganará la partida.
+Dos exclusiones merecen una justificación explícita. El campo que muestra
+el mazo restante de cada jugador en orden está presente en todas las
+partidas y contiene información que ningún jugador tiene al decidir. Los
+nombres de agente, por su parte, funcionan como sustituto de la habilidad:
+la mediana de puntuación de los agentes seleccionados sube de 628 a más de
+1\,100 a lo largo de la muestra, así que el identificador del agente puede
+dar pistas sobre quién ganará.
 
 \subsubsection{La información oculta ya está protegida}
 
-El entorno retiene lo que debe retener, y se comprobó en lugar de suponerlo.
-Sobre 139\,672 observaciones inspeccionadas, la mano del oponente fue nula
-en la totalidad de los casos, mientras que su recuento de cartas estuvo
-siempre disponible como entero. Las 1\,281\,678 ranuras de premio
-inspeccionadas, propias y del oponente por igual, fueron todas nulas.
+Se comprobó que el entorno oculta lo que debe ocultar. En 139\,672
+observaciones inspeccionadas, la mano del oponente fue nula en todos los
+casos, mientras que su número de cartas estuvo siempre disponible. Las
+1\,281\,678 ranuras de premio inspeccionadas, propias y del oponente, fueron
+todas nulas.
 
-La fuga de información oculta no es, por tanto, un riesgo que deba
-mitigarse: es una propiedad que no debe destruirse. De ahí que las
-características se extraigan exclusivamente de la observación propia del
-jugador activo.
+Por tanto, la información oculta ya viene protegida por el entorno, y lo
+importante es no romper esa protección. Por eso las características se
+extraen solo de la observación propia del jugador activo.
 
 \subsubsection{Vectores de riesgo y contramedidas}
 
@@ -492,14 +478,14 @@ El escenario B corta por fecha, nunca al azar
 \end{tabularx}
 \end{table}
 
-Para cada riesgo, presentamos los datos que muestran que puede ocurrir y la
-medida que usamos para prevenirlo. Así comprobamos que los controles
-responden a riesgos reales del corpus.
+Para cada riesgo, la tabla muestra el dato del corpus que indica que puede
+ocurrir y el control aplicado, de modo que cada control responde a un
+riesgo real y no supuesto.
 
 \subsubsection{Verificación automática}
 
-La tubería incorpora invariantes que deben fallar antes de cualquier
-entrenamiento. Primero, ninguna columna excluida puede aparecer en el
+La tubería incorpora pruebas automáticas que detienen la ejecución antes de
+entrenar si se incumple alguna condición. Primero, ninguna columna excluida puede aparecer en el
 conjunto de características. Segundo, la intersección de identificadores de
 partida entre cualquier par de subconjuntos debe ser vacía. Tercero, en los
 escenarios A y C, toda carta activa del corpus debe estar presente en el
@@ -510,36 +496,34 @@ prueba.
 
 \subsubsection{Medición de la inflación atribuible a la fuga}
 
-El modelo B2 se ajustó bajo dos particiones, aleatoria por fila y agrupada
-por partida, sobre una misma muestra de 200 partidas de entrenamiento por
-escenario. La partición por fila compartió partidas entre ajuste y
-evaluación en los tres escenarios, como anticipa la
-Sección~\ref{subsec:leakage}, pero con el modelo lineal no produjo un AUC
-mayor en el escenario~B. Ese procedimiento
-convierte la prevención de fuga en un resultado medido sobre los propios
-datos, siguiendo el diseño con que Figueiredo y Mendes cuantifican el efecto
-en su dominio \cite{figueiredo_leakage_2024}.
+Siguiendo el diseño con que Figueiredo y Mendes cuantifican este efecto en
+su dominio \cite{figueiredo_leakage_2024}, el modelo B2 se ajustó con dos
+particiones, aleatoria por fila y agrupada por partida, sobre una misma
+muestra de 200 partidas de entrenamiento por escenario. La partición por
+fila compartió partidas entre ajuste y evaluación en los tres escenarios,
+como se anticipó, aunque con el modelo lineal no produjo un AUC mayor en el
+escenario~B.
 
-Se emplea únicamente B2 porque el punto que se demuestra no depende del
-modelo, y porque Karbalaie \textit{et al.} encuentran que los modelos
+Se usó solo B2 porque Karbalaie \textit{et al.} encuentran que los modelos
 lineales son los menos inflados por un protocolo defectuoso
-\cite{karbalaie_participantaware_2026}. Por eso, el aumento observado en B2
-probablemente sea menor que el que producirían otros modelos más complejos.
+\cite{karbalaie_participantaware_2026}. Por eso, la inflación medida con B2
+probablemente sea menor que la que producirían modelos más complejos.
 
-La partición aleatoria se emplea exclusivamente como demostración del sesgo.
-Ningún resultado del trabajo se reporta bajo ella.
+La partición aleatoria se usa solo para mostrar el sesgo. Ningún resultado
+del trabajo se reporta con ella.
 
 \subsection{Representatividad}
 \label{subsec:representatividad}
 
 El corpus no es una muestra aleatoria del juego. Cada día se seleccionan las
 repeticiones según la puntuación de los agentes y se conserva una cantidad
-fija de partidas \cite{ptcg_dataset_2026}. Esto tiene tres consecuencias,
-que medimos a continuación.
+fija de partidas \cite{ptcg_dataset_2026}. Esto tiene tres consecuencias
+medibles.
 
-La población es de agentes automáticos y no de personas. Incluye agentes con
-puntuaciones altas, y la mediana de sus puntuaciones aumenta durante la
-muestra. También está concentrada: los diez mazos más frecuentes suman
+La población es de agentes automáticos y no de personas. Está formada por
+agentes con puntuaciones altas, y la mediana de esas puntuaciones aumenta
+durante la muestra. Además, está concentrada: los diez mazos más frecuentes
+suman
 el 39.94\,\% de las instancias y los cien más frecuentes el 74.76\,\%, con
 días individuales que descienden a 48 mazos distintos.
 
@@ -548,8 +532,8 @@ contiene únicamente repeticiones de nivel de torneo y sus autores declaran
 que no admite análisis entre niveles de habilidad
 \cite{bialecki_sc2egset_2023}; el certamen sobre \emph{Hearthstone} generó
 sus estados con agentes que actúan al azar
-\cite{janusz_hearthstone_2017}. Uno procede de la población más fuerte
-posible y el otro de la más débil, y ninguno es la población general.
-Cualquier afirmación de este trabajo es, en consecuencia, una afirmación
-sobre agentes automáticos competitivos con puntuaciones propias de este
-conjunto durante los diez días analizados.
+\cite{janusz_hearthstone_2017}. Uno procede de una población muy fuerte y
+el otro de una muy débil, y ninguno representa a la población general. Del
+mismo modo, las conclusiones de este trabajo se refieren a agentes
+automáticos competitivos de este certamen durante los diez días
+analizados.

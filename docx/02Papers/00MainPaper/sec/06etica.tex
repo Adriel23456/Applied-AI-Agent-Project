@@ -10,7 +10,8 @@
 
 Esta sección responde qué puede salir mal cuando alguien usa el sistema,
 qué datos toca, qué se hizo para reducir cada riesgo y qué límites quedan.
-Cada mitigación se puede comprobar en el código o en una prueba automática.
+Las mitigaciones técnicas se pueden comprobar en el código o en una prueba
+automática; las de uso se declaran en la documentación.
 
 \subsection{Datos sensibles}
 \label{subsec:sensibilidad}
@@ -63,16 +64,17 @@ nunca ven el contenido del archivo\\
 El riesgo más importante es la \textbf{confianza excesiva}. Una estimación
 de 90\,\% invita a leerla como certeza, y la validación mostró que, en
 medio y final de la partida, la mayoría de los errores muy seguros llegan
-sin advertencia (Sección~\ref{subsec:fragilidad}). Un modelo puede seguir
-ordenando bien las posiciones aunque sus probabilidades ya no sean
-ciertas \cite{guo_temporalshift_2021}. Por eso el agente reporta la
-calidad por etapa y por escenario, no solo un número.
+sin advertencia (Sección~\ref{subsec:fragilidad}). Además, la literatura
+advierte que las probabilidades de un modelo pueden dejar de ser fiables
+aunque siga ordenando bien las posiciones \cite{guo_temporalshift_2021}.
+Por eso el agente reporta la calidad por etapa y por escenario, no solo un
+número.
 
 El segundo es el \textbf{sesgo de población}. El modelo aprendió cómo juegan
-los agentes de un certamen durante diez días. El conjunto de mazos del
-último día auditado es casi distinto del primero. Aplicado a personas, a
-otros mazos o a otra época, puede valorar mal posiciones que ellos juegan
-distinto. La revisión de dominio avisa cuando un valor o una carta nunca
+los agentes de un certamen durante diez días, y los mazos del último día
+auditado son casi todos distintos de los del primero. Aplicado a personas,
+a otros mazos o a otra época, puede valorar mal posiciones que se juegan de
+otra forma. La revisión de dominio avisa cuando un valor o una carta nunca
 apareció en el entrenamiento, pero no detecta un cambio de estrategia con
 valores conocidos.
 

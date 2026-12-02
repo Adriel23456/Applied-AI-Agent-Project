@@ -16,12 +16,11 @@ modo que el punto de referencia se toma del trabajo análogo cuya tarea,
 unidad de observación y métrica son las más cercanas: el AAIA'17 Data Mining
 Challenge sobre \emph{Hearthstone} \cite{janusz_hearthstone_2017}.
 
-Se elige ese antecedente y no otro porque es el único que coincide
-simultáneamente en las tres condiciones que hacen posible una comparación,por lo menos parcial. 
-Es un juego de cartas coleccionables con información
-oculta. Busca predecir el ganador desde un único estado intermedio y
-utiliza el área bajo la curva ROC, que es la métrica principal
-adoptada aquí.
+Se elige ese antecedente porque es el único que cumple a la vez las tres
+condiciones que permiten una comparación, aunque sea parcial. Es un juego de
+cartas coleccionables con información oculta, busca predecir el ganador
+desde un único estado intermedio y utiliza el área bajo la curva ROC, que es
+la métrica principal adoptada aquí.
 
 \begin{quote}
 \textbf{Objetivo de referencia:} área bajo la curva ROC en la banda
@@ -44,9 +43,9 @@ El objetivo operativo es que el modelo clásico más fuerte alcance esa banda
 bajo el protocolo primario de este trabajo en la ventana tardía de la
 partida, y establecer en qué punto del juego se alcanza por primera vez.
 
-No se declara que se superará $0.8019$. Las dos cifras no están medidas
-sobre el mismo objeto, y el rango se adopta como referencia de orden de
-magnitud antes que como umbral. Un resultado inferior puede ser
+No se busca superar $0.8019$. Las dos cifras no están medidas sobre el
+mismo objeto, y el rango se usa como referencia aproximada y no como
+umbral. Un resultado inferior puede ser
 metodológicamente sólido si se obtiene bajo un protocolo más estricto, y uno
 superior no probaría de forma automática un mejor desempeño.
 
@@ -100,15 +99,14 @@ diferencias impiden tratarla como un umbral a superar.}
 
 \begin{itemize}
   \item \textbf{Juego distinto.} Los sistemas de recursos, las condiciones
-        de victoria y la estructura del tablero difieren, de modo que el
-        contenido informativo de un estado no representa los mismo en ambos
-        juegos.
+        de victoria y la estructura del tablero difieren, de modo que un
+        estado no contiene la misma información en ambos juegos.
   \item \textbf{Población de agentes distinta.} Los estados de referencia
         provienen de agentes que eligen acciones al azar. Los de este
         trabajo provienen de agentes que compiten y son seleccionados por puntuación.
         El propio experimento de transferencia de esa competencia muestra
-        que la diferencia importa, y cuesta aproximadamente $0.04$ de área
-        bajo la curva \cite{janusz_hearthstone_2017}.
+        que la diferencia importa: el área bajo la curva cae
+        aproximadamente $0.04$ \cite{janusz_hearthstone_2017}.
   \item \textbf{Regla de partición distinta.} Su separación es por partida y
         por mazo entre dos conjuntos fijos. La de este trabajo es una
         partición agrupada por partida con escenarios adicionales temporal y
@@ -124,28 +122,27 @@ diferencias impiden tratarla como un umbral a superar.}
         campos excluidos.
 \end{itemize}
 
-Hodge \textit{et al.} ofrecen el precedente de dominio para declarar esta
-limitación en lugar de omitirla: publican una comparación de dieciséis
-trabajos y advierten que la variación en tamaño, composición y versión del
-juego obliga a tratar con cautela las cifras reportadas
+Hodge \textit{et al.} hacen una advertencia similar en su dominio: comparan
+dieciséis trabajos y señalan que la variación en tamaño, composición y
+versión del juego obliga a tratar con cautela las cifras reportadas
 \cite{hodge_winprediction_2021}.
 
 \subsection{Criterio propio de éxito}
 \label{subsec:criteriopropio}
 
-Dado que la referencia externa no es un umbral fijo, este trabajo
-declara además un criterio interno, medido sobre los propios datos y bajo el
-propio protocolo:
+Como la referencia externa no es un umbral fijo, este trabajo declara
+además un criterio interno, medido sobre los propios datos y bajo el propio
+protocolo:
 
 \begin{quote}
 El trabajo se considera exitoso si el mejor modelo supera a la heurística de
-dominio descrita en la Sección~\ref{subsec:planbaselines}, sobre partidas no
-vistas, con intervalos de confianza construidos sobre partidas que no se
-solapen.
+dominio descrita en la Sección~\ref{subsec:planbaselines} sobre partidas no
+vistas, con intervalos de confianza, obtenidos remuestreando partidas, que
+no se solapen.
 \end{quote}
 
-Ese criterio es comparable de forma legítima, porque emplea el mismo
-conjunto de datos, el mismo protocolo y la misma métrica. Y protege el
-resultado en ambas direcciones: si el modelo supera la heurística, el
-criterio se cumple. Si no la supera, el hallazgo queda declarado de antemano
-como tal y no como un fracaso de ejecución.
+Este criterio sí permite una comparación justa, porque usa el mismo
+conjunto de datos, el mismo protocolo y la misma métrica. Además, sirve en
+ambas direcciones: si el modelo supera la heurística, el criterio se
+cumple; si no la supera, ese resultado queda declarado de antemano como un
+hallazgo y no como un fallo de ejecución.

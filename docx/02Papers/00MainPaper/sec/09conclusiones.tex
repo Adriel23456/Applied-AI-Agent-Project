@@ -17,11 +17,12 @@ probabilidades ya están calibradas.
 
 La predicción mejora a medida que avanza la partida. Al inicio es modesta,
 y en la población conocida no supera a un modelo que solo sabe el turno,
-quién empezó y qué Pok\'emon están activos. Desde la etapa media domina el
-estado del tablero, y al final el AUC supera 0.91 en todos los escenarios.
-Con días o arquetipos nuevos, conocer los Pok\'emon activos deja de servir y
-el estado sigue funcionando. Esa es la propiedad que necesita un evaluador
-de posiciones.
+quién empezó y qué Pok\'emon están activos. En la etapa final, el estado
+completo supera con claridad a ese modelo (0.937 frente a 0.769 en A), y su
+AUC supera 0.91 en todos los escenarios. Con días o arquetipos nuevos,
+conocer los Pok\'emon activos pierde buena parte de su valor, mientras que
+el estado completo sigue aportando información. Esa es la propiedad que
+necesita un evaluador de posiciones.
 
 Con el paso del tiempo, el modelo empeoró más en ordenar posiciones que en
 calibrar sus probabilidades, al contrario de lo reportado en otros
@@ -37,9 +38,9 @@ respuesta antes de mostrarla. En la validación, las 31 respuestas finales
 tuvieron cifras trazables, el agente se negó a dar información oculta y no
 siguió instrucciones inyectadas en los datos. Un simulador gráfico permite
 a cualquier persona armar un estado y ver cómo cambia la probabilidad. El
-límite principal está en el modelo. En las etapas media y final, la mayoría de
-sus errores muy seguros llegan sin advertencia, así que sus probabilidades
-deben leerse como estimaciones, nunca como certezas.
+límite principal está en el modelo: en las etapas media y final, la mayoría
+de sus errores muy seguros llegan sin advertencia, así que sus
+probabilidades deben leerse como estimaciones, nunca como certezas.
 
 Como trabajo futuro quedan repetir los experimentos con varias semillas,
 agregar la característica de premios por Pok\'emon, entrenar la variante

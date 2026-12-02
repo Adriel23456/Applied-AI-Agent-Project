@@ -23,7 +23,7 @@ tabla tiene 55\,196 partidas, 7\,286\,386 estados utilizables y las 62
 características públicas de la Tabla~\ref{tab:diccionario}. Las etapas se
 definieron con el entrenamiento: inicio hasta el turno 5, medio del 6 al 9
 y final desde el 10. Cada partida quedó completa en un solo subconjunto, y
-24 pruebas automáticas comprueban que no haya fuga
+24 de las pruebas automáticas del proyecto comprueban que no haya fuga
 (Sección~\ref{subsec:leakage}).
 
 \noindent\textbf{Modelos.} Se entrenaron cinco modelos, de menor a mayor
@@ -54,9 +54,9 @@ mismo AUC en validación (diferencia $\le 0.002$), así que el resultado no
 depende de la librería.
 
 \noindent\textbf{Evaluación.} El plan de evaluación se fijó antes de mirar
-el conjunto de prueba. Antes de abrirlo se comprobó que pasaran 109 pruebas
-automáticas, que los modelos reprodujeran exactamente sus métricas de
-validación y que SHAP no mostrara fuga (Sección~\ref{subsec:xai}). El
+el conjunto de prueba. Antes de abrirlo se comprobó que pasaran las 109
+pruebas automáticas, que los modelos reprodujeran exactamente sus métricas
+de validación y que SHAP no mostrara fuga (Sección~\ref{subsec:xai}). El
 conjunto de prueba se usó una sola vez.
 
 \subsubsection{Cambios respecto del diseño}
@@ -72,6 +72,9 @@ conjunto de prueba se usó una sola vez.
         en la prueba de H2. No se entrenó la variante de 64 características.
   \item La explicabilidad usó solo SHAP sobre B4. No se reportan los
         coeficientes de B2 ni la importancia por permutación.
+  \item Además de la regresión isotónica prevista, se probó la corrección
+        de Platt, y el método de cada modelo se eligió antes de abrir la
+        prueba (Sección~\ref{subsec:rescalibracion}).
 \end{itemize}
 
 \subsection{Desempeño frente a las referencias}
@@ -81,9 +84,9 @@ La Tabla~\ref{tab:resultados} muestra el AUC en prueba. El AUC mide si el
 modelo asigna más probabilidad a los estados ganadores que a los
 perdedores: 0.5 es azar y 1 es perfecto. Cada modelo supera al anterior en
 los tres escenarios, y B4 es el mejor. Todas las diferencias entre B4 y
-B0--B3 tienen intervalos que excluyen el cero, así que no se deben al azar
-de la muestra. Frente a B2, B4 gana 0.071, 0.043 y 0.036 de AUC en A, B y
-C.
+B0--B3 tienen intervalos que excluyen el cero, así que no se explican por
+la variación entre partidas de prueba. Frente a B2, B4 gana 0.071, 0.043 y
+0.036 de AUC en A, B y C.
 
 \begin{table}[!t]
 \centering
@@ -126,9 +129,9 @@ juegos y los datos son distintos.
 \label{fig:aucturno}
 \end{figure}
 
-El AUC sube con cada turno, de 0.58 en el turno 1 a cerca de 0.92 desde el
-turno 15 (Fig.~\ref{fig:aucturno}). Las partidas largas podrían ser más
-fáciles de predecir, y eso inflaría la etapa final. Para descartarlo, la
+El AUC sube a lo largo de la partida, de 0.58 en el turno 1 a cerca de 0.92
+desde el turno 15 (Fig.~\ref{fig:aucturno}). Si las partidas largas fueran
+más fáciles de predecir, eso inflaría la etapa final. Para descartarlo, la
 Tabla~\ref{tab:h1} también mide solo las partidas que llegan a las tres
 etapas. En ellas el AUC sube unos 0.32 de inicio a final en los tres
 escenarios. Además, en la etapa de inicio el AUC ya es claramente mayor que
@@ -136,8 +139,8 @@ escenarios. Además, en la etapa de inicio el AUC ya es claramente mayor que
 
 \begin{table}[!t]
 \centering
-\caption{AUC de B4 por etapa en prueba, y aumento de inicio a final en las
-partidas que llegan a las tres etapas.}
+\caption{AUC de B4 por etapa en prueba (todas las partidas), y aumento de
+inicio a final medido solo en las partidas que llegan a las tres etapas.}
 \label{tab:h1}
 \footnotesize
 \begin{tabular}{@{}lccc@{}}
@@ -148,7 +151,8 @@ Inicio & 0.684 & 0.630 & 0.623\\
 Medio & 0.828 & 0.774 & 0.787\\
 Final & 0.937 & 0.915 & 0.919\\
 \midrule
-Partidas en las tres etapas & 6\,839 & 8\,269 & 7\,412\\
+\multicolumn{4}{@{}l}{\textit{Solo partidas que llegan a las tres etapas}}\\
+Número de partidas & 6\,839 & 8\,269 & 7\,412\\
 Final $-$ inicio & 0.317 & 0.325 & 0.328\\
 \bottomrule
 \end{tabular}
@@ -181,18 +185,19 @@ C & 0.623 & 0.535 & 0.088 {\scriptsize[0.077, 0.099]} & Sostenida\\
 \end{table}
 
 Las ablaciones quitan una familia de características y miden cuánto cae el
-AUC en validación. Sin recursos y tablero, el AUC cae entre 0.05 y 0.06: es
-la familia esencial. Sin progreso, cae como mucho 0.003. Sin diferenciales
-no cae, porque el modelo puede calcular esas diferencias por sí mismo. B4 no
-se cambió con estos resultados, porque elegir características mirando la
-validación sesgaría la evaluación.
+AUC en validación. Sin recursos y tablero, el AUC cae entre 0.05 y 0.06, lo
+que la convierte en la familia más importante. Sin progreso, cae como mucho
+0.003. Sin diferenciales no cae, probablemente porque el modelo puede
+reconstruir esas diferencias a partir de los valores propios y del rival.
+B4 no se modificó con estos resultados, porque elegir características
+mirando la validación sesgaría la evaluación.
 
 \subsection{Calibración y recalibración}
 \label{subsec:rescalibracion}
 
-La calibración es el módulo adicional que eligió el equipo. Un modelo está
-calibrado si sus probabilidades coinciden con lo que ocurre: de los estados
-a los que asigna 0.8, debería ganar el 80\,\%. Se mide con el error de
+La calibración se estudió como módulo adicional del proyecto. Un modelo
+está calibrado si sus probabilidades coinciden con lo que ocurre: de los
+estados a los que asigna 0.8, debería ganar el 80\,\%. Se mide con el error de
 calibración esperado (ECE), donde 0 es perfecto. Para corregir un modelo
 mal calibrado se probaron dos métodos, Platt e isotónica, ajustados solo con
 el conjunto de calibración. El método de cada modelo se eligió antes de
@@ -228,26 +233,29 @@ B, B3 (Platt) & 0.564 $\rightarrow$ 0.568 & 0.193 $\rightarrow$ 0.195 & 0.013 $\
 La Fig.~\ref{fig:fiabilidad} y la Tabla~\ref{tab:calibracion} muestran tres
 resultados:
 \begin{itemize}
-  \item En A, B4 ya está calibrado (ECE 0.002) y no necesita corrección. El
-        boosting suele distorsionar las probabilidades
+  \item En A, B4 ya está calibrado (ECE 0.002) y no necesita corrección. La
+        potenciación suele distorsionar las probabilidades
         \cite{niculescumizil_probabilities_2005}, pero aquí no ocurre.
   \item En B, B4 es demasiado confiado: cuando predice 0.87, gana alrededor
         del 80\,\%. La corrección isotónica reduce el ECE a la mitad
         (0.037 a 0.018) sin cambiar el AUC.
-  \item La misma estrategia empeora a B3 en B. Una corrección ajustada con
-        el 11 de julio no siempre sirve para el 15 y el 22.
+  \item Recalibrar empeora a B3 en B (ECE de 0.013 a 0.034). Una
+        corrección ajustada con el 11 de julio no siempre sirve para el 15
+        y el 22.
 \end{itemize}
 
 \subsection{Degradación bajo cambio temporal (H3)}
 \label{subsec:resh3}
 
-H3 predice que, cuando cambia la población, las probabilidades se
-estropean más que el orden. Para probarlo se usaron las 1\,405 partidas que
-son de prueba en A y en B (15 y 22 de julio). Sobre esas mismas partidas se
+H3 predice que, cuando cambia la población, las probabilidades empeoran más
+que el ordenamiento. Para probarlo se usaron las 1\,405 partidas que son de
+prueba en A y en B (15 y 22 de julio). Sobre esas mismas partidas se
 compara el modelo de A, que vio esos días, con el de B, que solo vio días
 anteriores. La pérdida extra del modelo de B se divide en dos partes
 (Fig.~\ref{fig:descomposicion}): la que se debe a peor calibración
-($\Delta$MCB) y la que se debe a peor ordenamiento ($\Delta$DSC).
+($\Delta$MCB) y la que se debe a peor ordenamiento ($\Delta$DSC). El
+contraste es $\Delta$MCB $-$ $\Delta$DSC: si es positivo apoya H3, y si es
+negativo indica que el ordenamiento empeora más.
 
 \begin{table}[!t]
 \centering
@@ -267,14 +275,15 @@ Contraste & $-$0.021 {\scriptsize[$-$0.028, $-$0.015]} & $-$0.009 {\scriptsize[$
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:h3} muestra lo contrario de H3. La calibración empeora un
-poco, pero la capacidad de distinguir estados favorables de desfavorables
-empeora entre 3.5 y 4.9 veces más. El AUC baja
-0.027. Comparar porcentajes de caída habría dado la conclusión opuesta
-(22.9\,\% en log loss contra 8.9\,\% en AUC), porque las dos métricas tienen
-escalas distintas. Por eso el protocolo decide con la descomposición. El
-modelo de B tampoco empeora día a día. Su AUC oscila entre 0.775 y 0.792 del
-7 al 22 de julio.
+La Tabla~\ref{tab:h3} muestra lo contrario de H3: el contraste es negativo
+y su intervalo excluye el cero. La calibración empeora un poco, pero la
+capacidad de distinguir estados favorables de desfavorables empeora entre
+3.5 y 4.9 veces más, y el AUC baja 0.027. Comparar porcentajes de caída
+habría dado la conclusión opuesta (22.9\,\% en log loss contra 8.9\,\% en
+AUC), porque las dos métricas tienen escalas distintas. Por eso el protocolo
+decide con la descomposición, que mide ambas pérdidas en las mismas
+unidades. Además, el modelo de B no empeora día a día: su AUC oscila entre
+0.775 y 0.792 del 7 al 22 de julio.
 
 \subsection{Curvas de aprendizaje y sobreajuste}
 \label{subsec:rescurvas}
@@ -282,12 +291,12 @@ modelo de B tampoco empeora día a día. Su AUC oscila entre 0.775 y 0.792 del
 B4 se entrenó con el 25, 50, 75 y 100\,\% de las partidas de
 entrenamiento. La Figura~\ref{fig:curvasaprendizaje} muestra el AUC de
 entrenamiento y validación para cada escenario. El último 25\,\% sube el AUC
-de validación como mucho 0.004,
-así que más datos aportarían poco. La diferencia entre el AUC de
-entrenamiento y el de validación se mantiene en unos 0.034 en A y C a
-medida que crecen los datos, así que no hay sobreajuste creciente. En B esa
-diferencia es de 0.09 y tampoco cambia con el tamaño. La diferencia se
-atribuye a que validación tiene días distintos a los de entrenamiento.
+de validación como mucho 0.004, así que es probable que más datos aporten
+poco. La diferencia entre el AUC de entrenamiento y el de validación se
+mantiene en unos 0.034 en A y C a medida que crecen los datos, así que no
+hay sobreajuste creciente. En B esa diferencia es de 0.09 y tampoco cambia
+con el tamaño. Se atribuye a que la validación de B contiene días distintos
+a los de entrenamiento.
 
 \begin{figure*}[!t]
 \centering
@@ -313,7 +322,7 @@ hallazgos son:
   \item Las predicciones muy seguras aciertan entre el 80 y el 90\,\% al
         inicio y entre el 96 y el 98\,\% al final. El peor caso es el inicio
         de B, con 79.7\,\%.
-  \item Ninguna característica aislada explica los errores muy seguros:
+  \item Ninguna característica aislada explica los errores muy seguros, que
         suelen ocurrir en estados poco avanzados de la partida.
 \end{itemize}
 
@@ -331,15 +340,17 @@ probabilidad de ganar. El color indica si su valor es alto o bajo.}
 
 SHAP indica cuánto aporta cada característica a cada predicción. Se aplicó
 al modelo final, B4 entrenado en A, sobre partidas de validación
-(Fig.~\ref{fig:shap}). Recursos y tablero explican el 72.8\,\% de la
-predicción, los diferenciales el 20.9\,\% y el progreso el 6.3\,\%. Las
-características más importantes son la diferencia de premios (0.113), los
-descartes propios y rivales (0.082 y 0.077), los premios propios y los
-puntos de vida máximos de ambos activos. La diferencia de premios gana peso
-con la partida, pues pasa de 0.057 al inicio a 0.149 al final.
+(Fig.~\ref{fig:shap}). Recursos y tablero concentran el 72.8\,\% de la
+importancia SHAP total, los diferenciales el 20.9\,\% y el progreso el
+6.3\,\%. Las características más importantes son la diferencia de premios
+(0.113 del total), los descartes propios y rivales (0.082 y 0.077), los
+premios propios y los puntos de vida máximos de ambos activos. La
+diferencia de premios gana peso con la partida: pasa de 0.057 al inicio a
+0.149 al final.
 
-SHAP también sirvió para buscar fuga antes de abrir la prueba. Si una
-característica concentra demasiada importancia, suele ser porque filtra el
-resultado. No se encontró fuga. Ninguna columna prohibida participa, la
-característica principal concentra 0.113 (el límite era 0.5) y la mejor
-característica sola llega a un AUC de 0.690 (el límite era 0.85).
+SHAP también sirvió para buscar fuga antes de abrir la prueba, porque una
+característica que concentra demasiada importancia suele estar filtrando
+el resultado. No se encontró fuga: ninguna columna prohibida participa, la
+característica principal concentra 0.113 de la importancia (el límite
+fijado era 0.5) y la mejor característica sola llega a un AUC de 0.690 (el
+límite era 0.85).

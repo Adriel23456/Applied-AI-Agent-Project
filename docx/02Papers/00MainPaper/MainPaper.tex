@@ -45,38 +45,35 @@ ventaja exige considerar los premios restantes, los puntos de vida, las
 energías y los estados alterados, lo que puede ser difícil para un observador
 sin experiencia. Este trabajo utiliza aprendizaje supervisado para estimar
 la probabilidad de victoria del jugador que actúa a partir de un estado
-observable. Para ello emplea un corpus
-público de repeticiones de partidas entre agentes automáticos. La dificultad
-principal está en la evaluación. Una partida produce cientos de estados
-sucesivos que difieren en una sola acción y comparten el mismo resultado. Si
-estos estados se reparten al azar entre
-entrenamiento y prueba, el modelo se evaluaría sobre situaciones
-casi idénticas a las que ya vio. Por esa razón, se emplea una
-representación tabular con una fila por estado y 62 características
-restringidas a la información pública de ese instante, una comparación de
-modelos clásicos desde un predictor trivial hasta potenciación del
-gradiente, y particiones que mantienen cada partida completa dentro de un
-único subconjunto. Se evalúan tres escenarios que comprenden partidas nuevas,
-arquetipos de mazo no vistos y periodos posteriores. Sobre 55\,196 partidas, el modelo de
-potenciación del gradiente alcanza en prueba un AUC de 0.833 sobre partidas
-nuevas y de 0.789 y 0.787 bajo cambio temporal y arquetipos no vistos, y
-supera a todas las referencias con intervalos que excluyen el cero. La
-capacidad predictiva crece de 0.68 al inicio a 0.94 en la etapa final. En
-mazos conocidos, al comienzo de la partida el modelo no predice mejor que una
-referencia que solo considera quién juega primero y qué Pok\'emon están
-activos. En mazos no vistos durante el entrenamiento, sí aporta información
-adicional. Bajo cambio temporal, contra lo esperado, al modelo le cuesta más
-distinguir los estados favorables de los desfavorables que asignar
-probabilidades acordes con los resultados reales. El análisis SHAP muestra
-que el modelo evalúa la posición según el balance de recursos, como los
-premios, los descartes y el mazo.
-Finalmente, el modelo se integra en un agente con cuatro roles
-(planificador, ejecutor, verificador y redactor) en el que toda cifra
-sale del modelo y pasa por un verificador determinista. En una validación
-con 35 casos automáticos y 31 consultas al agente completo, todas las
-respuestas finales tuvieron cifras trazables. El límite principal es que
-la mayoría de los errores muy seguros de las etapas media y final llegan
-al usuario sin advertencia.
+observable, con un corpus público de repeticiones de partidas entre agentes
+automáticos. La dificultad principal está en la evaluación. Una partida
+produce más de un centenar de estados sucesivos que difieren en una sola
+acción y comparten el mismo resultado. Si estos estados se reparten al azar
+entre entrenamiento y prueba, el modelo se evalúa sobre situaciones casi
+idénticas a las que ya vio. Por eso se emplea una representación tabular con
+una fila por estado y 62 características restringidas a la información
+pública de ese instante, se comparan modelos clásicos desde un predictor
+trivial hasta potenciación del gradiente, y cada partida se mantiene completa
+dentro de un único subconjunto. Se evalúan tres escenarios: partidas nuevas,
+periodos posteriores y arquetipos de mazo no vistos. Sobre 55\,196 partidas,
+el modelo de potenciación del gradiente alcanza en prueba un AUC de 0.833
+sobre partidas nuevas, y de 0.789 y 0.787 bajo cambio temporal y arquetipos
+no vistos. Supera a todas las referencias, con diferencias cuyos intervalos
+del 95\,\% excluyen el cero. En partidas nuevas, el AUC crece de 0.68 al
+inicio a 0.94 en la etapa final. Al comienzo de la partida y con mazos
+conocidos, el modelo no predice mejor que una referencia que solo considera
+el turno, quién juega primero y qué Pok\'emon están activos. Con periodos o
+arquetipos no vistos, en cambio, sí aporta información adicional. Bajo cambio
+temporal, y en contra de lo esperado, el modelo pierde más capacidad para
+ordenar los estados que calidad en sus probabilidades. El análisis SHAP
+muestra que el modelo evalúa la posición según el balance de recursos, como
+los premios, los descartes y el mazo. Finalmente, el modelo se integra en un
+agente con cuatro roles (planificador, ejecutor, verificador y redactor) en
+el que toda cifra sale del modelo y pasa por un verificador determinista. En
+una validación con 35 casos automáticos y 31 consultas al agente completo,
+todas las respuestas finales tuvieron cifras trazables. El límite principal
+es que la mayoría de los errores muy seguros de las etapas media y final
+llegan al usuario sin advertencia.
 \end{abstract}
 
 \begin{IEEEkeywords}
